@@ -12,11 +12,11 @@ function minBarWidth(unit, year, m) {
 }
 
 /** Gasto por día, mes o año. `selected` es la barra filtrada y `onSelect` recibe la clave de la pulsada. */
-export function Trend({rows, half, year, m, grouping, selected, onSelect}) {
+export function Trend({rows, view, year, m, grouping, selected, onSelect}) {
   const [hover, setHover] = useState(null)
   const scroller = useRef(null)
   const unit = grouping === NONE ? MONTH : grouping
-  const totals = new Map(groupRows(rows, unit).map(g => [g.key, total(g.rows, half)]))
+  const totals = new Map(groupRows(rows, unit).map(g => [g.key, total(g.rows, view)]))
   const bars = chartBars(rows, unit, year, m).map(bar => ({...bar, value: totals.get(bar.key) ?? 0}))
   const step = Math.max(100, Math.ceil(Math.max(0, ...bars.map(b => b.value)) / 40000) * 10000)
   const focus = bars.find(b => b.key === (hover ?? selected))

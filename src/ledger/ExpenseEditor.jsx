@@ -1,30 +1,37 @@
 import React, {useId, useRef, useState} from 'react'
 import {Check, Plus, Trash2, X} from 'lucide-react'
 import {Select} from '../components/Select.jsx'
-import {fromOption, optionOf} from '../categories.js'
-import {CARD, formatCents, home, parseCents} from '../finance.js'
+import {categoryGroups} from '../categories.js'
+import {CARD, formatCents, FULL, parseCents, sharedByDefault} from '../finance.js'
+import {methodGroups, methodId, methodValue} from '../payments/methods.js'
 
 export const NEW_EXPENSE_FIELD = 'nuevo-gasto'
 
 /**
  * Fila editable de la tabla. Sin `entry.id` es la fila para añadir: al guardar se vacía,
- * conserva fecha y categoría (o tarjeta), y vuelve al concepto para seguir metiendo gastos.
+ * conserva fecha, categoría, reparto y tarjeta, y vuelve al concepto para seguir metiendo gastos.
  */
-export function ExpenseEditor({entry, half, categoryGroups, onSave, onCancel}) {
+export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
   const isNew = !entry.id
   const form = useId()
   const titleRef = useRef(null)
   const [title, setTitle] = useState(entry.title ?? '')
   const [description, setDescription] = useState(entry.description ?? '')
   const [date, setDate] = useState(entry.date)
-  const [option, setOption] = useState(() => optionOf(entry))
+  const [category, setCategory] = useState(entry.category)
+  const [method, setMethod] = useState(() => methodValue(entry.paymentMethodId))
+  const [shared, setShared] = useState(entry.shared)
   const [amount, setAmount] = useState(entry.cents ? formatCents(entry.cents) : '')
   const [included, setIncluded] = useState(entry.included ?? false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(false)
-  const {category, cardId} = fromOption(option)
   const canBeIncluded = category !== CARD
+
+  function changeCategory(next) {
+    setCategory(next)
+    setShared(sharedByDefault(next))
+  }
 
   async function send(body) {
     setBusy(true)
@@ -48,7 +55,7 @@ export function ExpenseEditor({entry, half, categoryGroups, onSave, onCancel}) {
     if (busy) return
     const cents = parseCents(amount)
     if (!title.trim() || !cents) return setError('Escribe un concepto y un importe mayor que cero.')
-    send({title: title.trim(), description: description.trim(), cents, date, category, cardId, included: canBeIncluded && included})
+    send({title: title.trim(), description: description.trim(), cents, date, category, shared, paymentMethodId: methodId(method), included: canBeIncluded && included})
   }
 
   function onKeyDown(event) {
@@ -77,7 +84,12 @@ export function ExpenseEditor({entry, half, categoryGroups, onSave, onCancel}) {
           value={date} onChange={e => setDate(e.target.value)}/>
       </td>
       <td className="area-category">
-        <Select label="Categoría o tarjeta" value={option} onChange={setOption} groups={categoryGroups} className="w-full"/>
+        <Select label="Categoría" value={category} onChange={changeCategory} groups={categoryGroups} className="w-full"/>
+        <Select label="Tarjeta o cuenta" value={method} onChange={setMethod} groups={methodGroups(methods)} className="w-full mt-2"/>
+        <label className="flex gap-2 items-center mt-2 text-xs! font-medium! text-[#6a718b]">
+          <input type="checkbox" className="size-4 accent-violet-600" checked={shared} onChange={e => setShared(e.target.checked)}/>
+          Compartido al 50 %
+        </label>
       </td>
       <td className="area-amount">
         <div className="relative">
@@ -86,7 +98,7 @@ export function ExpenseEditor({entry, half, categoryGroups, onSave, onCancel}) {
             value={amount} onChange={e => setAmount(e.target.value)}/>
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">€</span>
         </div>
-        {half && home.includes(category) && <p className="text-xs text-[#6a718b] mt-1.5 text-right">Coste completo</p>}
+        {view !== FULL && shared && <p className="text-xs text-[#6a718b] mt-1.5 text-right">Importe completo</p>}
       </td>
       <td className="area-actions">
         <form id={form} onSubmit={submit} className="flex items-center justify-end gap-1">

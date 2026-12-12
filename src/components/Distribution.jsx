@@ -1,13 +1,13 @@
 import React from 'react'
 import {PieChart} from 'lucide-react'
-import {totalsByOption} from '../categories.js'
+import {totalsBy} from '../filters.js'
 import {money, total} from '../finance.js'
 
 const percent = n => (n * 100).toFixed(1).replace('.', ',') + ' %'
 
-export function Distribution({rows, half, options, filter}) {
-  const amount = total(rows, half)
-  const parts = totalsByOption(rows, half, options).sort((a, b) => b.n - a.n)
+export function Distribution({rows, view, options, filter}) {
+  const amount = total(rows, view)
+  const parts = totalsBy(options, rows, view).filter(p => p.n).sort((a, b) => b.n - a.n)
   let start = 0
   const stops = parts.map(({n, color}) => {
     const from = start
