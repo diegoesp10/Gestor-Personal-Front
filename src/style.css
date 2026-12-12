@@ -31,9 +31,9 @@
  .muted{@apply text-[#6a718b] text-[13px];}
  .chip{@apply text-xs text-[#545c76] rounded-lg bg-[#f0f2f8] px-2.5 py-1 font-medium;}
  .symbol{@apply shrink-0 size-8 sm:size-9 rounded-xl grid place-items-center;}
- .summary{@apply grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5;}
+ .summary{@apply grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-5;}
  .summary article{@apply min-w-0 flex flex-col gap-3 p-3.5 sm:px-5 sm:py-5 text-[12px] sm:text-sm font-medium;}
- .summary strong{@apply font-semibold text-[clamp(1.13rem,2vw,1.9rem)] tracking-tight leading-tight;}
+ .summary strong{@apply font-semibold text-[clamp(1.13rem,1.75vw,1.75rem)] tracking-tight leading-tight;}
  .summary small{@apply text-xs text-[#666f89] whitespace-nowrap;}
  .hero{@apply relative rounded-[20px] overflow-hidden isolate text-white; background:linear-gradient(115deg,#353276,#6651ce)}
  .hero>div{height:36px}
@@ -57,6 +57,7 @@
  .select-scroll{@apply grid place-items-center h-6 text-slate-400;}
  .ledger{@apply w-full text-left md:table-fixed;}
  .expense-row{@apply cursor-pointer hover:bg-violet-50/50;}
+ .group-row{@apply cursor-pointer bg-[#f8f9fd] hover:bg-[#f1effe];}
  .expense-row.is-saved{animation:saved 2.4s ease-out}
  .editor-row{@apply bg-[#f6f4ff] align-top;}
  .editor-row.is-new{@apply bg-[#fafaff];}
@@ -76,8 +77,10 @@
  .ledger thead,.ledger colgroup{display:none}
  .ledger tr{display:flex;align-items:center;border-top:1px solid #edf0f7}
  .ledger td{border:0}
- .expense-row td:first-child{flex:1;min-width:0}
+ .expense-row td:first-child,.group-row td:first-child{flex:1;min-width:0}
  .ledger .editor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
  .ledger .editor-row td{padding:0;min-width:0}
- .editor-row .area-title{grid-column:1/-1}
+ .editor-row .area-title,.editor-row .area-category,.editor-row .area-actions{grid-column:1/-1}
+ .editor-row .area-category{order:-1}
+ .editor-row .area-title{order:-2}
 }

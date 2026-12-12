@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {total,group,period,csv,isMonthly,parseCents} from '../src/finance.js'
+import {total,group,period,csv,parseCents} from '../src/finance.js'
+import {chartBars,DAY,groupRows,MONTH,YEAR} from '../src/grouping.js'
 
 // Datos inventados: los gastos reales no se guardan en el repositorio.
 const gasto=(title,category,cents,date,extra)=>({title,category,cents,date,included:false,origin:'Importado',...extra})
@@ -24,19 +25,36 @@ test('hogar compartido y desglose',()=>{
  assert.equal(total(dec,true),31001)
  assert.equal(total(period(data,2026,12,3),true),1001)
  assert.equal(total(period(data,2026,12,4)),0)
+ assert.equal(period(data,2026,12,4).length,1)
  assert.match(csv(dec,true),/100,50";"0,00"/)
 })
-test('secundarios',()=>{
+test('otros gastos',()=>{
  const e=gasto('=prueba','Ocio',10000,'2027-01-11',{origin:'Manual'})
- assert.equal(total(period([e],2027,1,4),true),10000)
+ assert.equal(total(period([e],2027,1,5),true),10000)
  assert.match(csv([e]),/'=prueba/)
 })
-test('fechas mensuales y sin origen en el CSV',()=>{
- const e=gasto('Luz','Energía',4500,'2026-11-01')
- assert.equal(isMonthly(e),true)
- assert.equal(isMonthly({...e,date:'2026-11-15'}),false)
- assert.equal(isMonthly({...e,origin:'Manual'}),false)
- assert.doesNotMatch(csv([e]),/Origen|Importado/)
+test('el CSV lleva el día exacto, la descripción y la tarjeta, pero no el origen',()=>{
+ const e=gasto('Súper','Tarjeta',4500,'2026-11-01',{description:'Compra semanal',cardId:7})
+ const text=csv([e],false,[{id:7,name:'Visa',lastDigits:'1234'}])
+ assert.match(text,/"01\/11\/2026";"Súper";"Compra semanal";"Tarjeta";"Visa ···· 1234"/)
+ assert.doesNotMatch(text,/Origen|Importado/)
+})
+test('agrupar por día, mes y año',()=>{
+ const rows=[...data,gasto('Cine','Ocio',900,'2027-02-14')]
+ const labels=grouping=>groupRows(rows,grouping).map(g=>[g.label,total(g.rows)])
+ assert.deepEqual(labels(DAY),[['01/11/2026',111000],['01/12/2026',32001],['14/02/2027',900]])
+ assert.deepEqual(labels(MONTH),[['Noviembre 2026',111000],['Diciembre 2026',32001],['Febrero 2027',900]])
+ assert.deepEqual(labels(YEAR),[['2026',143001],['2027',900]])
+})
+test('barras de la gráfica con los huecos a cero',()=>{
+ const rows=[...data,gasto('Cine','Ocio',900,'2028-02-14')]
+ const keys=(...args)=>chartBars(rows,...args).map(b=>b.key)
+ assert.deepEqual(keys(YEAR,0,0),['2026','2027','2028'])
+ assert.equal(keys(MONTH,2026,0).length,12)
+ assert.deepEqual([keys(MONTH,0,0)[0],keys(MONTH,0,0).at(-1),keys(MONTH,0,0).length],['2026-11','2028-02',16])
+ assert.equal(keys(DAY,2028,2).length,29)
+ assert.deepEqual(keys(DAY,0,0),['2026-11-01','2026-12-01','2028-02-14'])
+ assert.deepEqual(chartBars([],YEAR,0,0),[])
 })
 test('importes escritos a mano',()=>{
  assert.equal(parseCents(' 12,5 '),1250)

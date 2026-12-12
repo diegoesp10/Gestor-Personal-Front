@@ -1,15 +1,11 @@
 import React from 'react'
 import {Pencil} from 'lucide-react'
-import {categoryStyle} from '../categories.js'
-import {cost, isMonthly, money, month, months} from '../finance.js'
+import {optionOf} from '../categories.js'
+import {cost, formatDate, money} from '../finance.js'
 
-const formatDate = e => isMonthly(e)
-  ? `${months[month(e) - 1].slice(0, 3)} ${e.date.slice(0, 4)}`
-  : e.date.split('-').reverse().join('/')
-
-export function ExpenseRow({expense, half, highlighted, onEdit}) {
-  const {Icon, color} = categoryStyle(expense.category)
-  const date = formatDate(expense)
+export function ExpenseRow({expense, half, options, highlighted, onEdit}) {
+  const {Icon, color, label} = options.find(o => o.value === optionOf(expense))
+  const date = formatDate(expense.date)
   return (
     <tr onClick={onEdit} className={'expense-row ' + (highlighted ? 'is-saved' : '')}>
       <td>
@@ -17,13 +13,14 @@ export function ExpenseRow({expense, half, highlighted, onEdit}) {
           <span className="symbol" style={{background: color + '1c', color}}><Icon/></span>
           <div className="min-w-0">
             <button className="text-left font-semibold break-words">{expense.title}</button>
-            <p className="md:hidden muted">{date} · {expense.category}</p>
+            {expense.description && <p className="muted break-words">{expense.description}</p>}
+            <p className="md:hidden muted">{date} · {label}</p>
             {expense.included && <p className="muted">Desglose · no suma</p>}
           </div>
         </div>
       </td>
-      <td className="max-md:hidden">{date}</td>
-      <td className="max-md:hidden"><span className="chip">{expense.category}</span></td>
+      <td className="max-md:hidden tabular-nums">{date}</td>
+      <td className="max-md:hidden"><span className="chip inline-block align-middle">{label}</span></td>
       <td className="text-right whitespace-nowrap font-semibold tabular-nums">{money(cost(expense, half))}</td>
       <td className="max-md:hidden text-right"><Pencil className="inline text-slate-400"/></td>
     </tr>

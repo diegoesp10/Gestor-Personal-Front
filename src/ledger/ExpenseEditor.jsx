@@ -1,28 +1,30 @@
 import React, {useId, useRef, useState} from 'react'
 import {Check, Plus, Trash2, X} from 'lucide-react'
 import {Select} from '../components/Select.jsx'
-import {categoryGroups} from '../categories.js'
-import {formatCents, home, parseCents} from '../finance.js'
+import {fromOption, optionOf} from '../categories.js'
+import {CARD, formatCents, home, parseCents} from '../finance.js'
 
 export const NEW_EXPENSE_FIELD = 'nuevo-gasto'
 
 /**
  * Fila editable de la tabla. Sin `entry.id` es la fila para añadir: al guardar se vacía,
- * conserva fecha y categoría, y vuelve al concepto para seguir metiendo gastos.
+ * conserva fecha y categoría (o tarjeta), y vuelve al concepto para seguir metiendo gastos.
  */
-export function ExpenseEditor({entry, half, onSave, onCancel}) {
+export function ExpenseEditor({entry, half, categoryGroups, onSave, onCancel}) {
   const isNew = !entry.id
   const form = useId()
   const titleRef = useRef(null)
   const [title, setTitle] = useState(entry.title ?? '')
+  const [description, setDescription] = useState(entry.description ?? '')
   const [date, setDate] = useState(entry.date)
-  const [category, setCategory] = useState(entry.category)
+  const [option, setOption] = useState(() => optionOf(entry))
   const [amount, setAmount] = useState(entry.cents ? formatCents(entry.cents) : '')
   const [included, setIncluded] = useState(entry.included ?? false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [deleting, setDeleting] = useState(false)
-  const canBeIncluded = category !== 'Tarjeta'
+  const {category, cardId} = fromOption(option)
+  const canBeIncluded = category !== CARD
 
   async function send(body) {
     setBusy(true)
@@ -31,6 +33,7 @@ export function ExpenseEditor({entry, half, onSave, onCancel}) {
       await onSave(entry.id, body)
       if (!isNew) return
       setTitle('')
+      setDescription('')
       setAmount('')
       setIncluded(false)
       titleRef.current?.focus()
@@ -45,7 +48,7 @@ export function ExpenseEditor({entry, half, onSave, onCancel}) {
     if (busy) return
     const cents = parseCents(amount)
     if (!title.trim() || !cents) return setError('Escribe un concepto y un importe mayor que cero.')
-    send({title: title.trim(), cents, date, category, included: canBeIncluded && included})
+    send({title: title.trim(), description: description.trim(), cents, date, category, cardId, included: canBeIncluded && included})
   }
 
   function onKeyDown(event) {
@@ -59,6 +62,8 @@ export function ExpenseEditor({entry, half, onSave, onCancel}) {
         <input ref={titleRef} id={isNew ? NEW_EXPENSE_FIELD : undefined} form={form} className="field w-full" aria-label="Concepto"
           placeholder={isNew ? 'Añade un gasto…' : 'Concepto'} required maxLength={100} autoFocus={!isNew} autoComplete="off"
           value={title} onChange={e => setTitle(e.target.value)}/>
+        <input form={form} className="field w-full mt-2" aria-label="Descripción" placeholder="Descripción (opcional)" maxLength={300} autoComplete="off"
+          value={description} onChange={e => setDescription(e.target.value)}/>
         {canBeIncluded && (!isNew || title) && (
           <label className="flex gap-2 items-center mt-2 text-xs! font-medium! text-[#6a718b]">
             <input type="checkbox" className="size-4 accent-violet-600" checked={included} onChange={e => setIncluded(e.target.checked)}/>
@@ -72,7 +77,7 @@ export function ExpenseEditor({entry, half, onSave, onCancel}) {
           value={date} onChange={e => setDate(e.target.value)}/>
       </td>
       <td className="area-category">
-        <Select label="Categoría" value={category} onChange={setCategory} groups={categoryGroups} className="w-full"/>
+        <Select label="Categoría o tarjeta" value={option} onChange={setOption} groups={categoryGroups} className="w-full"/>
       </td>
       <td className="area-amount">
         <div className="relative">
