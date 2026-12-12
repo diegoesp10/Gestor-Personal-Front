@@ -2,9 +2,9 @@ import React,{useEffect,useState} from 'react'
 import {ArrowLeftRight,ArrowUpRight,CalendarDays,CircleAlert,CreditCard,House,LayoutDashboard,LogOut,Plus,RefreshCw,ShoppingBag,SlidersHorizontal,Wallet} from 'lucide-react'
 import {api,isSignedOut} from './api.js'
 import {categoryStyle,colors} from './categories.js'
-import {Access} from './components/Access.jsx'
 import {Brand} from './components/Brand.jsx'
 import {Distribution} from './components/Distribution.jsx'
+import {Login} from './components/Login.jsx'
 import {Select} from './components/Select.jsx'
 import {Trend} from './components/Trend.jsx'
 import {NEW_EXPENSE_FIELD} from './ledger/ExpenseEditor.jsx'
@@ -26,27 +26,21 @@ function focusNewExpense(){
 }
 
 export function App(){
- // access: '' con la sesión abierta, 'login' o 'setup' si hay que identificarse.
- const [access,setAccess]=useState(''),[user,setUser]=useState(''),[data,setData]=useState(null),[error,fail]=useState('')
+ const [signedOut,setSignedOut]=useState(false),[user,setUser]=useState(''),[data,setData]=useState(null),[error,fail]=useState('')
  const [year,setYear]=useState(current),[m,setMonth]=useState(0),[page,setPage]=useState(0),[category,filter]=useState(''),[savedId,setSavedId]=useState(null)
  const [half,split]=useState(localStorage.getItem('share')==='half')
  async function load(){
   try{
    const [session,expenses]=await Promise.all([api('session'),api('expenses')])
-   setUser(session.username);setData(expenses);setAccess('');fail('')
+   setUser(session.username);setData(expenses);setSignedOut(false);fail('')
   }catch(e){
    if(isSignedOut(e))return signOut()
    fail('No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.')
   }
  }
- async function signOut(){
-  try{
-   const {required}=await api('setup')
-   setData(null);setAccess(required?'setup':'login');fail('')
-  }catch{fail('No se pudo conectar. Inténtalo de nuevo.')}
- }
+ function signOut(){setData(null);setSignedOut(true);fail('')}
  useEffect(()=>{load()},[])
- if(access)return <Access key={access} mode={access} onAccess={load}/>
+ if(signedOut)return <Login onAccess={load}/>
  if(!data)return <div className="grid place-content-center min-h-screen">{error?<button className="btn" onClick={load}>{error} Reintentar</button>:'Cargando gastos…'}</div>
  const annual=period(data,year,0,page),rows=period(annual,year,m),amount=total(rows,half)
  const years=[...new Set([year,current,current+1,...data.map(e=>Number(e.date.slice(0,4)))])].sort((a,b)=>b-a)
@@ -69,9 +63,9 @@ export function App(){
    const created=await api('expenses'+(id?'/'+id:''),body?id?'PUT':'POST':'DELETE',body)
    if(body){reveal(body);setSavedId(id??created.id)}
    await load()
-  }catch(e){if(isSignedOut(e))await signOut();throw e}
+  }catch(e){if(isSignedOut(e))signOut();throw e}
  }
- async function logout(){try{await api('logout','POST');await signOut()}catch{fail('No se pudo cerrar la sesión. Vuelve a intentarlo.')}}
+ async function logout(){try{await api('logout','POST');signOut()}catch{fail('No se pudo cerrar la sesión. Vuelve a intentarlo.')}}
  return <div className="lg:pl-60">
  <aside><div className="flex justify-between items-center lg:mb-12"><Brand/><button className="lg:hidden" aria-label="Salir" onClick={logout}><LogOut/></button></div>
  <nav>{pages.map((p,i)=>{const Icon=icons[i];return <React.Fragment key={p}>{i===2&&<div className="hidden lg:block uppercase tracking-[.15em] text-[10px] font-semibold text-slate-400 ml-4 mt-9 mb-3">Mis gastos</div>}<button aria-current={page===i?'page':undefined} onClick={()=>changePage(i)}><Icon/>{p}</button></React.Fragment>})}</nav>

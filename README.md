@@ -13,6 +13,8 @@ pnpm dev
 
 Abre http://localhost:5173. Vite redirige `/api` al backend.
 
+Los usuarios se crean en `/crearusuario`, tras responder a una pregunta. La respuesta se configura en la API.
+
 - `pnpm test`: pruebas de los cálculos.
 - `pnpm build`: versión final en `dist`.
 

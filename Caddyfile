@@ -20,6 +20,8 @@
     }
     handle {
         root * /srv
+        # Rutas de la aplicación, como /crearusuario.
+        try_files {path} /index.html
         file_server
     }
 }
