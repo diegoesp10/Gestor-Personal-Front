@@ -1,0 +1,83 @@
+@import "tailwindcss" source(none);
+@source "./**/*.jsx";
+@theme { --font-sans:"Archivo Variable",system-ui,sans-serif; }
+@layer base{
+ body{@apply bg-[#f5f6fb] text-[#20233f] font-sans text-sm antialiased;}
+ button,select{cursor:pointer}
+ button:disabled{opacity:.45;cursor:default}
+ button,input,select{transition:background .16s,color .16s,box-shadow .16s}
+ :focus-visible{outline:3px solid #968aff;outline-offset:2px}
+ h1{@apply font-bold tracking-tight text-[21px] sm:text-[30px];}
+ h2{@apply text-[18px] tracking-tight font-semibold;}
+ svg.lucide{width:18px;height:18px;stroke-width:1.9}
+ label{@apply font-semibold text-sm;}
+ label .field{@apply mt-2 w-full font-normal;}
+ aside{@apply bg-[#191c35] text-white px-5 py-4 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex lg:flex-col lg:py-8 z-30;}
+ nav{@apply flex justify-around fixed bottom-0 inset-x-0 bg-[#191c35] p-1.5 lg:static lg:flex-col lg:p-0 lg:gap-1.5 z-30; padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ nav button{@apply flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-1 lg:px-4 py-3.5 text-[10px] sm:text-xs lg:text-sm font-medium rounded-xl text-[#c2c6e0] hover:bg-white/10;}
+ nav button[aria-current]{@apply text-[#c4f589] lg:bg-[#30354f] lg:text-white;}
+ nav button[aria-current] svg{color:#c4f589}
+ nav svg.lucide{width:20px;height:20px}
+ th,td{@apply p-2.5 sm:px-5 sm:py-3 border-t border-[#edf0f7] text-[13px] sm:text-sm;}
+ th{@apply bg-[#f8f9fd] text-[#69718a] font-medium text-xs;}
+ td:first-child,th:first-child{@apply pl-4 sm:pl-6;}
+}
+@layer components{
+ .panel{@apply bg-white border border-[#e7e9f1] rounded-[20px] min-w-0 shadow-[0_3px_9px_#24294404];}
+ .btn,.primary,.field{@apply bg-white border border-[#e2e5ef] min-h-10 rounded-xl px-3 text-[13px] font-medium min-w-0;}
+ .btn,.primary{@apply inline-flex items-center gap-2 justify-center hover:bg-slate-50;}
+ .primary{@apply bg-[#6454df] text-white border-transparent font-semibold px-4 sm:px-5 shadow-sm hover:bg-[#5241c9] sm:min-h-11 sm:text-sm;}
+ .field{height:42px}
+ .muted{@apply text-[#6a718b] text-[13px];}
+ .chip{@apply text-xs text-[#545c76] rounded-lg bg-[#f0f2f8] px-2.5 py-1 font-medium;}
+ .symbol{@apply shrink-0 size-8 sm:size-9 rounded-xl grid place-items-center;}
+ .summary{@apply grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5;}
+ .summary article{@apply min-w-0 flex flex-col gap-3 p-3.5 sm:px-5 sm:py-5 text-[12px] sm:text-sm font-medium;}
+ .summary strong{@apply font-semibold text-[clamp(1.13rem,2vw,1.9rem)] tracking-tight leading-tight;}
+ .summary small{@apply text-xs text-[#666f89] whitespace-nowrap;}
+ .hero{@apply relative rounded-[20px] overflow-hidden isolate text-white; background:linear-gradient(115deg,#353276,#6651ce)}
+ .hero>div{height:36px}
+ .hero small{color:#eeeaff}
+ .waves{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#dbdafa;opacity:.32;stroke-width:.7;z-index:-1}
+ .column{@apply relative flex flex-1 items-end justify-center h-full rounded-md hover:bg-[#f5f4ff];}
+ .column span{@apply w-[62%] max-w-9 rounded-t-[6px];transition:height .25s,background .2s}
+ .column b{@apply absolute -bottom-6 font-normal text-[11px] text-slate-500;}
+ .icon-btn{@apply inline-grid place-items-center size-9 shrink-0 rounded-lg hover:bg-slate-100;}
+ .select-trigger{@apply inline-flex items-center gap-2 text-left hover:border-[#c9c4f5];}
+ .select-trigger[data-state=open]{border-color:#968aff;box-shadow:0 0 0 3px #968aff33}
+ .select-chevron{@apply ml-auto shrink-0 text-slate-400;transition:transform .16s}
+ .select-trigger[data-state=open] .select-chevron{transform:rotate(180deg)}
+ .select-content{@apply bg-white border border-[#e2e5ef] rounded-2xl overflow-hidden z-50 text-[#20233f];min-width:max(var(--radix-select-trigger-width),10rem);max-height:min(32rem,var(--radix-select-content-available-height));box-shadow:0 16px 40px #20233f29;transform-origin:var(--radix-select-content-transform-origin);animation:select-in .14s ease-out}
+ .select-item{@apply flex items-center gap-2.5 min-h-9 px-2.5 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer select-none outline-none;}
+ .select-item[data-highlighted]{@apply bg-[#f1effe] text-[#4936ba];}
+ .select-item[data-state=checked]{@apply font-semibold text-[#4936ba];}
+ .select-icon{@apply size-7 rounded-lg grid place-items-center shrink-0;}
+ .select-icon svg.lucide{width:15px;height:15px}
+ .select-label{@apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#8a90a8];}
+ .select-scroll{@apply grid place-items-center h-6 text-slate-400;}
+ .ledger{@apply w-full text-left md:table-fixed;}
+ .expense-row{@apply cursor-pointer hover:bg-violet-50/50;}
+ .expense-row.is-saved{animation:saved 2.4s ease-out}
+ .editor-row{@apply bg-[#f6f4ff] align-top;}
+ .editor-row.is-new{@apply bg-[#fafaff];}
+ .editor-row td{@apply md:px-2;}
+ .editor-row td:first-child{@apply md:pl-6;}
+ .editor-row td:last-child{@apply md:pr-4;}
+ .donut{width:44%;max-width:180px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+ .donut>div{@apply bg-white rounded-full w-[72%] h-[72%] flex flex-col items-center justify-center;}
+}
+@media(max-width:520px){input.field{font-size:16px}.summary article>div:first-child{gap:5px}.summary article .symbol{width:26px;height:30px}.summary article button svg{width:14px}.summary article{padding:12px}.summary strong{font-size:clamp(16px,5vw,23px)}.hero>div{height:30px}.summary article:last-child>div:first-child{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes select-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes saved{from{background:#e4f8c8}}
+/* En móvil la tabla pasa a lista y la fila editable a un formulario de dos columnas. */
+@media(max-width:767px){
+ .ledger,.ledger tbody{display:block}
+ .ledger thead,.ledger colgroup{display:none}
+ .ledger tr{display:flex;align-items:center;border-top:1px solid #edf0f7}
+ .ledger td{border:0}
+ .expense-row td:first-child{flex:1;min-width:0}
+ .ledger .editor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
+ .ledger .editor-row td{padding:0;min-width:0}
+ .editor-row .area-title{grid-column:1/-1}
+}
