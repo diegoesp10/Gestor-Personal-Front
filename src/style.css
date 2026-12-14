@@ -1,81 +1,151 @@
 @import "tailwindcss" source(none);
 @source "./**/*.jsx";
-@theme { --font-sans:"Archivo Variable",system-ui,sans-serif; }
+/* Tema: formas redondeadas, violeta para las acciones y noche con menta en los menús. Los colores de las series están en theme.js. */
+@theme{
+ --font-sans:"Figtree Variable",system-ui,sans-serif;
+ --color-paper:#f4f3fa; --color-wash:#faf9fd; --color-line:#eae8f3; --color-edge:#dcd9ea;
+ --color-ink:#221f3d; --color-soft:#686582; --color-faint:#9390aa;
+ --color-accent:#6454df; --color-accent-deep:#4c3cc0; --color-accent-wash:#f7f5ff; --color-accent-tint:#edeaff;
+ --color-night:#1d1b3a; --color-night-soft:#b9b6d8; --color-mint:#b5f0c8;
+ --color-positive:#0b7266; --color-positive-wash:#e2f6f1;
+}
+:root{
+ --shadow-panel:0 1px 2px #221f3d08,0 10px 28px -14px #221f3d24;
+ --shadow-flyout:0 18px 44px -8px #221f3d3d;
+}
 @layer base{
- body{@apply bg-[#f5f6fb] text-[#20233f] font-sans text-sm antialiased;}
+ body{@apply bg-paper text-ink font-sans text-sm antialiased;}
  button,select{cursor:pointer}
  button:disabled{opacity:.45;cursor:default}
  button,input,select{transition:background .16s,color .16s,box-shadow .16s}
- :focus-visible{outline:3px solid #968aff;outline-offset:2px}
- h1{@apply font-bold tracking-tight text-[21px] sm:text-[30px];}
+ :focus-visible{outline:3px solid #9a8dff;outline-offset:2px}
+ h1{@apply font-bold tracking-tight leading-tight text-[23px] sm:text-[32px];}
  h2{@apply text-[18px] tracking-tight font-semibold;}
  svg.lucide{width:18px;height:18px;stroke-width:1.9}
  label{@apply font-semibold text-sm;}
  label .field{@apply mt-2 w-full font-normal;}
- aside{@apply bg-[#191c35] text-white px-5 py-4 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:flex lg:flex-col lg:py-8 z-30;}
- nav{@apply flex justify-around fixed bottom-0 inset-x-0 bg-[#191c35] p-1.5 lg:static lg:flex-col lg:p-0 lg:gap-1.5 z-30; padding-bottom:max(6px,env(safe-area-inset-bottom))}
- nav button{@apply flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-1 lg:px-4 py-3.5 text-[10px] sm:text-xs lg:text-sm font-medium rounded-xl text-[#c2c6e0] hover:bg-white/10;}
- nav button[aria-current]{@apply text-[#c4f589] lg:bg-[#30354f] lg:text-white;}
- nav button[aria-current] svg{color:#c4f589}
- nav svg.lucide{width:20px;height:20px}
- th,td{@apply p-2.5 sm:px-5 sm:py-3 border-t border-[#edf0f7] text-[13px] sm:text-sm;}
- th{@apply bg-[#f8f9fd] text-[#69718a] font-medium text-xs;}
+ /* En escritorio el menú es una tarjeta flotante; en móvil, una cabecera y una barra inferior. */
+ aside{@apply bg-night text-white px-5 py-4 max-lg:rounded-b-3xl lg:p-4 lg:pt-7 lg:fixed lg:inset-y-3 lg:left-3 lg:w-60 lg:rounded-[28px] lg:flex lg:flex-col z-30;}
+ nav{@apply flex justify-around fixed bottom-0 inset-x-0 bg-night max-lg:rounded-t-3xl p-1.5 lg:static lg:flex-col lg:p-0 lg:gap-1 z-30; padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ nav button{@apply max-lg:flex-1 min-w-0 flex flex-col lg:flex-row items-center gap-1 lg:gap-3 px-0 lg:px-4 py-3 text-[10px] max-sm:tracking-tight sm:text-xs lg:text-sm font-medium rounded-2xl text-night-soft hover:bg-white/8;}
+ nav button[aria-current]{@apply font-semibold text-mint lg:bg-white/12 lg:text-white;}
+ nav button[aria-current] svg{color:var(--color-mint)}
+ nav svg.lucide{width:20px;height:20px;flex-shrink:0}
+ /* Con muchos menús, en escritorio se desplaza hacia abajo; en móvil los que no caben van en «Más». */
+ nav{@apply lg:overflow-x-hidden lg:overflow-y-auto lg:min-h-0;scrollbar-width:none}
+ nav button{@apply lg:shrink-0;}
+ nav .nav-add{@apply max-lg:hidden text-mint mt-2 border border-dashed border-white/25 hover:bg-white/8;}
+ .nav-more{@apply lg:hidden flex flex-[.7] min-w-0;}
+ .nav-flyout{@apply absolute right-2 bottom-full mb-2 w-60 max-w-[calc(100vw-1rem)] max-h-[60dvh] overflow-y-auto p-2 flex flex-col gap-1 rounded-3xl bg-night border border-white/15;box-shadow:var(--shadow-flyout);animation:select-in .14s ease-out}
+ .nav-flyout button{@apply flex-none flex-row gap-3 px-4 text-sm sm:text-sm tracking-normal text-left;}
+ .nav-flyout button[aria-current]{@apply bg-white/12 text-white;}
+ th,td{@apply p-2.5 sm:px-5 sm:py-3 border-t border-line text-[13px] sm:text-sm;}
+ th{@apply bg-wash text-soft font-semibold text-xs;}
  td:first-child,th:first-child{@apply pl-4 sm:pl-6;}
 }
 @layer components{
- .panel{@apply bg-white border border-[#e7e9f1] rounded-[20px] min-w-0 shadow-[0_3px_9px_#24294404];}
- .btn,.primary,.field{@apply bg-white border border-[#e2e5ef] min-h-10 rounded-xl px-3 text-[13px] font-medium min-w-0;}
- .btn,.primary{@apply inline-flex items-center gap-2 justify-center hover:bg-slate-50;}
- .primary{@apply bg-[#6454df] text-white border-transparent font-semibold px-4 sm:px-5 shadow-sm hover:bg-[#5241c9] sm:min-h-11 sm:text-sm;}
+ /* Pantallas de acceso. */
+ .access{background:radial-gradient(80rem 50rem at 85% -10%,#5a49cf,transparent 60%),radial-gradient(50rem 40rem at 0 110%,#2f6f78,transparent 55%),var(--color-night)}
+ .icon-option{@apply grid place-items-center h-11 rounded-2xl border border-edge text-soft cursor-pointer hover:bg-paper has-checked:bg-accent-tint has-checked:border-accent has-checked:text-accent-deep has-focus-visible:outline-3 has-focus-visible:outline-[#9a8dff];}
+ .suggestions{@apply absolute left-0 right-0 top-full mt-1.5 p-1.5 max-h-72 overflow-y-auto bg-white border border-line rounded-3xl z-20;box-shadow:var(--shadow-flyout)}
+ .search-chip{@apply inline-flex items-center gap-1.5 rounded-full bg-accent-tint text-accent-deep px-3 py-1 text-xs font-semibold hover:bg-[#dfdaff] max-w-full break-all;}
+ .search-chip svg.lucide{width:14px;height:14px;flex-shrink:0}
+ /* Centrada en la zona de contenido: en escritorio descuenta la mitad del menú lateral. */
+ .area-switch{@apply fixed left-1/2 lg:left-[calc(50%+8.25rem)] -translate-x-1/2 z-20 flex gap-1 p-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-line;bottom:calc(78px + max(6px,env(safe-area-inset-bottom)));box-shadow:var(--shadow-flyout)}
+ .area-switch button{@apply inline-flex items-center gap-2 px-3.5 lg:px-5 h-10 lg:h-11 rounded-full text-xs lg:text-sm font-semibold whitespace-nowrap text-soft hover:bg-paper;}
+ .area-switch button[aria-pressed=true]{@apply bg-accent text-white;}
+ /* En móvil no caben las cuatro áreas con icono. */
+ @media(max-width:480px){.area-switch button{padding-inline:12px}.area-switch svg{display:none}}
+ @media(min-width:64rem){.area-switch{bottom:24px}}
+ .ticket-dialog{@apply m-auto w-[min(450px,94vw)] max-h-[88dvh] rounded-[28px] bg-white text-ink text-left p-5 sm:p-6 shadow-2xl font-normal;}
+ .ticket-dialog::backdrop{background:rgb(29 27 58 / 50%);backdrop-filter:blur(4px)}
+ .ticket-picker{@apply mt-4 flex w-full flex-col items-center gap-1.5 rounded-3xl border border-dashed border-[#b9b0f5] bg-accent-wash py-5 px-2 text-accent-deep hover:bg-accent-tint;}
+ .ticket-dialog li{min-width:0}
+ .panel{@apply bg-white rounded-3xl min-w-0;box-shadow:var(--shadow-panel)}
+ .btn,.primary,.field{@apply bg-white border border-edge min-h-10 rounded-full px-4 text-[13px] font-medium min-w-0;}
+ .btn,.primary{@apply inline-flex items-center gap-2 justify-center hover:bg-paper;}
+ .primary{@apply bg-accent text-white border-transparent font-semibold px-4 sm:px-5 hover:bg-accent-deep sm:min-h-11 sm:text-sm;box-shadow:0 8px 18px -8px #6454dfb3}
  .field{height:42px}
- .muted{@apply text-[#6a718b] text-[13px];}
- .chip{@apply text-xs text-[#545c76] rounded-lg bg-[#f0f2f8] px-2.5 py-1 font-medium;}
- .symbol{@apply shrink-0 size-8 sm:size-9 rounded-xl grid place-items-center;}
- .summary{@apply grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-5;}
+ /* Sin las flechas de subir y bajar: en un importe estorban. */
+ .field[type=number]{appearance:textfield}
+ .field[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+ .muted{@apply text-soft text-[13px];}
+ .chip{@apply text-xs text-soft rounded-full bg-paper px-3 py-1 font-medium;}
+ /* Icono de color `--tone` sobre un círculo de ese color, muy claro. */
+ .symbol,.select-icon{@apply rounded-full;background:color-mix(in srgb,var(--tone) 14%,white);color:var(--tone)}
+ .symbol{@apply shrink-0 size-8 sm:size-10 grid place-items-center;}
+ .summary{@apply grid grid-cols-2 xl:grid-cols-[1.35fr_repeat(4,1fr)] gap-3 sm:gap-5;}
  .summary article{@apply min-w-0 flex flex-col gap-3 p-3.5 sm:px-5 sm:py-5 text-[12px] sm:text-sm font-medium;}
  .summary strong{@apply font-semibold text-[clamp(1.13rem,1.75vw,1.75rem)] tracking-tight leading-tight;}
- .summary small{@apply text-xs text-[#666f89] whitespace-nowrap;}
- .hero{@apply relative rounded-[20px] overflow-hidden isolate text-white; background:linear-gradient(115deg,#353276,#6651ce)}
- .hero>div{height:36px}
- .hero small{color:#eeeaff}
- .waves{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#dbdafa;opacity:.32;stroke-width:.7;z-index:-1}
- .column{@apply relative flex flex-1 items-end justify-center h-full rounded-md hover:bg-[#f5f4ff];}
- .column span{@apply w-[62%] max-w-9 rounded-t-[6px];transition:height .25s,background .2s}
- .column b{@apply absolute -bottom-6 font-normal text-[11px] text-slate-500;}
- .icon-btn{@apply inline-grid place-items-center size-9 shrink-0 rounded-lg hover:bg-slate-100;}
- .select-trigger{@apply inline-flex items-center gap-2 text-left hover:border-[#c9c4f5];}
- .select-trigger[data-state=open]{border-color:#968aff;box-shadow:0 0 0 3px #968aff33}
- .select-chevron{@apply ml-auto shrink-0 text-slate-400;transition:transform .16s}
+ .summary small{@apply text-xs text-soft whitespace-nowrap;}
+ .hero{@apply relative rounded-3xl overflow-hidden isolate text-white;background:linear-gradient(130deg,#4a3cc4,#7a62ea 62%,#a583f2);box-shadow:0 16px 30px -16px #6454dfb3}
+ .hero .symbol{background:#ffffff2e;color:#fff}
+ .hero strong{@apply xl:text-[clamp(1.5rem,2.1vw,2.1rem)];}
+ .hero small{color:#f1eeff;white-space:normal}
+ .hero-rings{position:absolute;right:0;bottom:0;height:115%;z-index:-1;fill:#fff;fill-opacity:.055}
+ .column{@apply relative flex flex-1 justify-center h-full rounded-xl hover:bg-accent-wash;}
+ .bars{@apply absolute inset-x-0 top-0 flex justify-center gap-[2px];}
+ .column span{@apply max-w-6 rounded-t-lg;transition:height .25s,background .2s}
+ .column span.below{@apply rounded-t-none rounded-b-lg;}
+ .column b{@apply absolute -bottom-6 font-normal text-[11px] text-soft;}
+ .icon-btn{@apply inline-grid place-items-center size-9 shrink-0 rounded-full hover:bg-paper;}
+ .select-trigger{@apply inline-flex items-center gap-2 text-left hover:border-[#b9b0f5];}
+ .select-trigger[data-state=open]{border-color:var(--color-accent);box-shadow:0 0 0 3px #6454df2b}
+ .select-chevron{@apply ml-auto shrink-0 text-faint;transition:transform .16s}
  .select-trigger[data-state=open] .select-chevron{transform:rotate(180deg)}
- .select-content{@apply bg-white border border-[#e2e5ef] rounded-2xl overflow-hidden z-50 text-[#20233f];min-width:max(var(--radix-select-trigger-width),10rem);max-height:min(32rem,var(--radix-select-content-available-height));box-shadow:0 16px 40px #20233f29;transform-origin:var(--radix-select-content-transform-origin);animation:select-in .14s ease-out}
- .select-item{@apply flex items-center gap-2.5 min-h-9 px-2.5 py-1.5 rounded-lg text-[13px] font-medium cursor-pointer select-none outline-none;}
- .select-item[data-highlighted]{@apply bg-[#f1effe] text-[#4936ba];}
- .select-item[data-state=checked]{@apply font-semibold text-[#4936ba];}
- .select-icon{@apply size-7 rounded-lg grid place-items-center shrink-0;}
+ .select-content{@apply bg-white border border-line rounded-3xl overflow-hidden z-50 text-ink;min-width:max(var(--radix-select-trigger-width),10rem);max-height:min(32rem,var(--radix-select-content-available-height));box-shadow:var(--shadow-flyout);transform-origin:var(--radix-select-content-transform-origin);animation:select-in .14s ease-out}
+ .select-item{@apply flex items-center gap-2.5 min-h-9 px-2.5 py-1.5 rounded-2xl text-[13px] font-medium cursor-pointer select-none outline-none;}
+ .select-item[data-highlighted]{@apply bg-paper text-ink;}
+ .select-item[data-state=checked]{@apply font-semibold bg-accent-tint text-accent-deep;}
+ .select-icon{@apply size-7 grid place-items-center shrink-0;}
  .select-icon svg.lucide{width:15px;height:15px}
- .select-label{@apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#8a90a8];}
- .select-scroll{@apply grid place-items-center h-6 text-slate-400;}
+ .select-label{@apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-soft;}
+ .select-scroll{@apply grid place-items-center h-6 text-faint;}
+ .periods{@apply w-full text-left;}
+ .periods :is(th,td){@apply max-sm:px-1.5 max-sm:text-xs;}
+ .periods :is(th,td):first-child{@apply max-sm:pl-4;}
+ .periods :is(th,td):nth-child(5){@apply max-sm:pr-4;}
  .ledger{@apply w-full text-left md:table-fixed;}
- .expense-row{@apply cursor-pointer hover:bg-violet-50/50;}
- .group-row{@apply cursor-pointer bg-[#f8f9fd] hover:bg-[#f1effe];}
+ .sort-header{@apply inline-flex items-center gap-1.5 -mx-2 px-2 py-1 rounded-full font-semibold cursor-pointer hover:bg-accent-tint hover:text-accent-deep;}
+ .sort-header.is-active{@apply text-accent-deep;}
+ .sort-header svg.lucide{width:13px;height:13px;flex-shrink:0}
+ .sort-header:not(.is-active) svg{opacity:.45}
+ .expense-row{@apply cursor-pointer hover:bg-accent-wash;}
+ .group-row{@apply cursor-pointer bg-wash hover:bg-accent-wash;}
  .expense-row.is-saved{animation:saved 2.4s ease-out}
- .editor-row{@apply bg-[#f6f4ff] align-top;}
- .editor-row.is-new{@apply bg-[#fafaff];}
+ .check-button{@apply flex items-center gap-2 mt-2 min-h-10 px-4 rounded-full border border-edge bg-white text-[13px] font-medium! text-soft cursor-pointer select-none hover:border-positive has-checked:bg-positive-wash has-checked:border-positive has-checked:text-positive has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#9a8dff];transition:background .16s,color .16s,border-color .16s}
+ .check-button svg{flex-shrink:0}
+ .check-mark{@apply ml-auto grid place-items-center size-5 shrink-0 rounded-full border-2 border-edge;transition:background .16s,border-color .16s}
+ .check-mark svg.lucide{width:12px;height:12px;stroke-width:3.5;color:#fff;opacity:0;transform:scale(.4);transition:opacity .16s,transform .16s}
+ .check-button:has(:checked) .check-mark{@apply bg-positive border-positive;}
+ .check-button:has(:checked) .check-mark svg{opacity:1;transform:none}
+ .add-entry{@apply inline-flex items-center gap-1.5 min-h-10 px-4 rounded-full bg-accent-tint text-[13px] font-semibold whitespace-nowrap text-accent-deep hover:bg-[#dfdaff];}
+ .editor-row{@apply bg-accent-wash align-top;}
+ .editor-row.is-new{@apply bg-accent-wash;}
  .editor-row td{@apply md:px-2;}
  .editor-row td:first-child{@apply md:pl-6;}
  .editor-row td:last-child{@apply md:pr-4;}
- .donut{width:44%;max-width:180px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
- .donut>div{@apply bg-white rounded-full w-[72%] h-[72%] flex flex-col items-center justify-center;}
+ .donut{@apply relative aspect-square;}
+ .donut svg{@apply size-full -rotate-90;}
+ .donut circle{fill:none;stroke-width:13;transition:opacity .16s}
+ .donut>div{@apply absolute inset-[15%] pointer-events-none text-center flex flex-col items-center justify-center;}
 }
-@media(max-width:520px){input.field{font-size:16px}.summary article>div:first-child{gap:5px}.summary article .symbol{width:26px;height:30px}.summary article button svg{width:14px}.summary article{padding:12px}.summary strong{font-size:clamp(16px,5vw,23px)}.hero>div{height:30px}.summary article:last-child>div:first-child{flex-wrap:wrap}}
+@media(max-width:520px){input.field{font-size:16px}.summary article>div:first-child{gap:5px}.summary article .symbol{width:28px;height:28px}.summary article button svg{width:14px}.summary article{padding:12px}.summary strong{font-size:clamp(16px,5vw,23px)}.summary article:last-child>div:first-child{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes select-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-@keyframes saved{from{background:#e4f8c8}}
+@keyframes saved{from{background:#dcf8e5}}
 /* En móvil la tabla pasa a lista y la fila editable a un formulario de dos columnas. */
-@media(max-width:767px){
+.ledger-panel{container-type:inline-size}
+@container (max-width:880px){
+ .ledger .expense-row td.max-md\:hidden,.ledger .group-row td.max-md\:hidden{display:none}
+ .ledger .expense-row p.md\:hidden{display:block}
+ .ledger .editor-row button.primary span.md\:hidden{display:inline}
  .ledger,.ledger tbody{display:block}
- .ledger thead,.ledger colgroup{display:none}
- .ledger tr{display:flex;align-items:center;border-top:1px solid #edf0f7}
+ .ledger colgroup,.ledger thead th[aria-label],.ledger-wide{display:none}
+ .ledger thead{display:block}
+ .ledger thead tr{justify-content:space-between;gap:4px;padding:4px 16px;background:var(--color-wash)}
+ .ledger thead th{border:0;padding:4px 0}
+ .ledger tr{display:flex;align-items:center;border-top:1px solid var(--color-line)}
  .ledger td{border:0}
  .expense-row td:first-child,.group-row td:first-child{flex:1;min-width:0}
  .ledger .editor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}

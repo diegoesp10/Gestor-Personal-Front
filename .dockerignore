@@ -3,3 +3,9 @@ dist
 tests
 .env
 public
+.git
+.gitignore
+.vs
+README.md
+Dockerfile
+.dockerignore

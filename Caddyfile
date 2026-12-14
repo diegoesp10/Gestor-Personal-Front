@@ -1,8 +1,6 @@
 {
-    auto_https disable_redirects
-    default_sni {$LAN_IP}
-    skip_install_trust
     admin off
+    auto_https off
 }
 
 (app) {
@@ -13,24 +11,26 @@
         X-Frame-Options DENY
         Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
     }
-    handle /api/* {
-        reverse_proxy backend:8080 {
-            header_up Host localhost
+    # Los usuarios solo se crean desde este equipo: nunca por el dominio ni a través de Cloudflare.
+    @alta_externa expression `path('/crearusuario*', '/api/signup*') && (!host('localhost', '127.0.0.1') || {http.request.header.Cf-Connecting-Ip} != "")`
+    # route respeta el orden escrito; sin él, Caddy evaluaría antes los handle.
+    route {
+        respond @alta_externa 404
+        handle /api/* {
+            reverse_proxy backend:8080 {
+                header_up Host localhost
+            }
+        }
+        handle {
+            root * /srv
+            # Rutas de la aplicación, como /crearusuario.
+            try_files {path} /index.html
+            file_server
         }
     }
-    handle {
-        root * /srv
-        # Rutas de la aplicación, como /crearusuario.
-        try_files {path} /index.html
-        file_server
-    }
 }
 
-http://localhost, http://127.0.0.1 {
-    import app
-}
-
-https://{$LAN_IP}, https://gestorpersonal {
-    tls internal
+# APP_DOMAIN es el dominio público, si lo hay. Cloudflare termina TLS. Docker solo publica HTTP en loopback.
+http://localhost, http://127.0.0.1, http://{$APP_DOMAIN:app.invalid} {
     import app
 }

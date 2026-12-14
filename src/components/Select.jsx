@@ -5,9 +5,9 @@ import {Check, ChevronDown, ChevronUp} from 'lucide-react'
 function Option({value, label, Icon, color}) {
   return (
     <Radix.Item value={value} className="select-item">
-      {Icon && <span className="select-icon" style={{background: color + '20', color}}><Icon/></span>}
+      {Icon && <span className="select-icon" style={{'--tone': color}}><Icon/></span>}
       <Radix.ItemText>{label}</Radix.ItemText>
-      <Radix.ItemIndicator className="ml-auto pl-3 text-[#6454df]"><Check/></Radix.ItemIndicator>
+      <Radix.ItemIndicator className="ml-auto pl-3 text-accent"><Check/></Radix.ItemIndicator>
     </Radix.Item>
   )
 }
@@ -28,7 +28,7 @@ export function Select({label, value, onChange, groups, className = ''}) {
           <Radix.Viewport className="p-1.5">
             {groups.map((g, i) => (
               <Radix.Group key={g.label ?? i}>
-                {i > 0 && <Radix.Separator className="h-px bg-[#edf0f7] my-1.5 mx-2"/>}
+                {i > 0 && <Radix.Separator className="h-px bg-line my-1.5 mx-2"/>}
                 {g.label && <Radix.Label className="select-label">{g.label}</Radix.Label>}
                 {g.options.map(o => <Option key={o.value} {...o}/>)}
               </Radix.Group>

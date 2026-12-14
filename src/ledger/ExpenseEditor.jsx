@@ -1,17 +1,23 @@
 import React, {useId, useRef, useState} from 'react'
-import {Check, Plus, Trash2, X} from 'lucide-react'
+import {Users} from 'lucide-react'
+import {inAccount} from '../accounts/accounts.js'
+import {defaultMethod, methodGroups, methodValue} from '../accounts/methods.js'
+import {AmountField} from '../components/AmountField.jsx'
+import {CheckButton} from '../components/CheckButton.jsx'
+import {EditorActions} from '../components/EditorActions.jsx'
 import {Select} from '../components/Select.jsx'
-import {categoryGroups} from '../categories.js'
-import {CARD, formatCents, FULL, parseCents, sharedByDefault} from '../finance.js'
-import {methodGroups, methodId, methodValue} from '../payments/methods.js'
+import {groupsWithCustom, NEW_CATEGORY, newCategory} from '../categories.js'
+import {Receipts} from './Receipts.jsx'
+import {apart, CARD, centsToInput, parseCents} from '../finance.js'
 
 export const NEW_EXPENSE_FIELD = 'nuevo-gasto'
 
 /**
  * Fila editable de la tabla. Sin `entry.id` es la fila para añadir: al guardar se vacía,
- * conserva fecha, categoría, reparto y tarjeta, y vuelve al concepto para seguir metiendo gastos.
+ * conserva fecha, categoría y tarjeta, desmarca lo compartido y vuelve al concepto para seguir metiendo gastos.
+ * Con `accountId`, la cuenta abierta, propone pagar con ella.
  */
-export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
+export function ExpenseEditor({entry, methods, accountId: openAccount, custom, onSave, onCancel}) {
   const isNew = !entry.id
   const form = useId()
   const titleRef = useRef(null)
@@ -19,30 +25,40 @@ export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
   const [description, setDescription] = useState(entry.description ?? '')
   const [date, setDate] = useState(entry.date)
   const [category, setCategory] = useState(entry.category)
-  const [method, setMethod] = useState(() => methodValue(entry.paymentMethodId))
-  const [shared, setShared] = useState(entry.shared)
-  const [amount, setAmount] = useState(entry.cents ? formatCents(entry.cents) : '')
-  const [included, setIncluded] = useState(entry.included ?? false)
+  const [customName, setCustomName] = useState('')
+  const [receipts, setReceipts] = useState(entry.receipts ?? [])
+  const [method, setMethod] = useState(() => methodValue(entry))
+  const [shared, setShared] = useState(entry.shared ?? false)
+  const [amount, setAmount] = useState(entry.cents ? centsToInput(entry.cents) : '')
+  // Sin elegir nada, lo pagado con tarjeta forma parte de su total mensual.
+  const [chosenIncluded, setIncluded] = useState(entry.included)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [deleting, setDeleting] = useState(false)
-  const canBeIncluded = category !== CARD
+  const {accountId, cardId} = methods.find(m => m.value === method)
+  const canBeIncluded = category !== CARD && !apart({category}) && !!cardId
+  const included = chosenIncluded ?? true
+  const usualMethod = name => defaultMethod(inAccount(methods, openAccount), name)
 
   function changeCategory(next) {
     setCategory(next)
-    setShared(sharedByDefault(next))
+    // Respeta la tarjeta o cuenta si ya se ha cambiado a mano.
+    if (isNew && method === usualMethod(category).value) setMethod(usualMethod(next).value)
   }
 
   async function send(body) {
     setBusy(true)
     setError('')
     try {
-      await onSave(entry.id, body)
+      await onSave(entry.id, body, receipts)
       if (!isNew) return
+      setReceipts([])
+      setCategory(body.category)
+      setCustomName('')
       setTitle('')
       setDescription('')
       setAmount('')
-      setIncluded(false)
+      setIncluded(undefined)
+      setShared(false)
       titleRef.current?.focus()
     } catch (e) {
       setError(e.message)
@@ -55,12 +71,14 @@ export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
     if (busy) return
     const cents = parseCents(amount)
     if (!title.trim() || !cents) return setError('Escribe un concepto y un importe mayor que cero.')
-    send({title: title.trim(), description: description.trim(), cents, date, category, shared, paymentMethodId: methodId(method), included: canBeIncluded && included})
+    const selected = category === NEW_CATEGORY ? newCategory(customName, custom) : category
+    if (!selected) return setError('Escribe una categoría nueva o elige una de las que ya existen.')
+    send({title: title.trim(), description: description.trim(), cents, date, category: selected, shared, accountId, cardId, included: canBeIncluded && included})
   }
 
   function onKeyDown(event) {
     // Los desplegables se pintan fuera de la fila: su Escape no debe cancelar la edición.
-    if (event.key === 'Escape' && onCancel && event.currentTarget.contains(event.target)) onCancel()
+    if (!busy && event.key === 'Escape' && onCancel && event.currentTarget.contains(event.target)) onCancel()
   }
 
   return (
@@ -71,10 +89,11 @@ export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
           value={title} onChange={e => setTitle(e.target.value)}/>
         <input form={form} className="field w-full mt-2" aria-label="Descripción" placeholder="Descripción (opcional)" maxLength={300} autoComplete="off"
           value={description} onChange={e => setDescription(e.target.value)}/>
+        <Receipts entry={{...entry, title}} items={receipts} onChange={setReceipts} disabled={busy}/>
         {canBeIncluded && (!isNew || title) && (
-          <label className="flex gap-2 items-center mt-2 text-xs! font-medium! text-[#6a718b]">
-            <input type="checkbox" className="size-4 accent-violet-600" checked={included} onChange={e => setIncluded(e.target.checked)}/>
-            Ya incluido en otro gasto (no suma)
+          <label className="flex gap-2 items-center mt-2 text-xs! font-medium! text-soft">
+            <input type="checkbox" className="size-4 accent-accent" checked={included} onChange={e => setIncluded(e.target.checked)}/>
+            Forma parte del total mensual de la tarjeta
           </label>
         )}
         {error && <p role="alert" className="text-red-700 text-xs mt-2">{error}</p>}
@@ -84,35 +103,17 @@ export function ExpenseEditor({entry, view, methods, onSave, onCancel}) {
           value={date} onChange={e => setDate(e.target.value)}/>
       </td>
       <td className="area-category">
-        <Select label="Categoría" value={category} onChange={changeCategory} groups={categoryGroups} className="w-full"/>
+        <Select label="Categoría" value={category} onChange={changeCategory} groups={groupsWithCustom(custom, true)} className="w-full"/>
+        {category === NEW_CATEGORY && <input form={form} className="field mt-2 w-full" aria-label="Nombre de la categoría"
+          placeholder="Ej. Peajes" value={customName} maxLength={33} required onChange={e => setCustomName(e.target.value)}/>}
         <Select label="Tarjeta o cuenta" value={method} onChange={setMethod} groups={methodGroups(methods)} className="w-full mt-2"/>
-        <label className="flex gap-2 items-center mt-2 text-xs! font-medium! text-[#6a718b]">
-          <input type="checkbox" className="size-4 accent-violet-600" checked={shared} onChange={e => setShared(e.target.checked)}/>
-          Compartido al 50 %
-        </label>
+        <CheckButton label="Compartido" Icon={Users} checked={shared} onChange={setShared}/>
       </td>
       <td className="area-amount">
-        <div className="relative">
-          <input form={form} className="field w-full pr-7! text-right tabular-nums" aria-label="Importe total en euros" required inputMode="decimal"
-            pattern="\s*[0-9]{1,7}([.,][0-9]{1,2})?\s*" title="Por ejemplo, 12,50" placeholder="0,00" autoComplete="off"
-            value={amount} onChange={e => setAmount(e.target.value)}/>
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">€</span>
-        </div>
-        {view !== FULL && shared && <p className="text-xs text-[#6a718b] mt-1.5 text-right">Importe completo</p>}
+        <AmountField form={form} label="Importe total en euros" value={amount} onChange={setAmount}/>
       </td>
       <td className="area-actions">
-        <form id={form} onSubmit={submit} className="flex items-center justify-end gap-1">
-          {deleting ? <>
-            <button type="button" autoFocus className="icon-btn" aria-label="No eliminar" title="No eliminar" onClick={() => setDeleting(false)}><X/></button>
-            <button type="button" className="btn text-red-700 border-red-200!" disabled={busy} onClick={() => send(null)}>Eliminar</button>
-          </> : isNew ? (
-            <button className="primary px-3!" disabled={busy} aria-label="Añadir gasto" title="Añadir (Intro)"><Plus/><span className="md:hidden">Añadir</span></button>
-          ) : <>
-            <button type="button" className="icon-btn text-red-700" aria-label="Eliminar" title="Eliminar" onClick={() => setDeleting(true)}><Trash2/></button>
-            <button type="button" className="icon-btn" aria-label="Cancelar" title="Cancelar (Esc)" onClick={onCancel}><X/></button>
-            <button className="icon-btn bg-[#6454df]! text-white" disabled={busy} aria-label="Guardar" title="Guardar (Intro)"><Check/></button>
-          </>}
-        </form>
+        <EditorActions id={form} addLabel="Añadir gasto" {...{isNew, busy, onCancel}} onSubmit={submit} onDelete={() => send(null)}/>
       </td>
     </tr>
   )

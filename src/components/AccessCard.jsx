@@ -21,12 +21,12 @@ export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, ch
   }
 
   return (
-    <div className="min-h-dvh bg-[#191c35] text-white grid place-items-center p-5">
+    <div className="access min-h-dvh text-white grid place-items-center p-5">
       <div className="max-w-sm w-full">
         <Brand/>
-        <form className="panel mt-8 text-slate-900 p-7 grid gap-4" onSubmit={submit}>
+        <form className="panel mt-8 text-ink p-7 grid gap-4" onSubmit={submit}>
           <div>
-            <h1 className="text-2xl font-bold mb-1">{title}</h1>
+            <h1 className="mb-1">{title}</h1>
             <p className="muted">{text}</p>
           </div>
           {children}

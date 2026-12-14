@@ -1,4 +1,4 @@
-import {formatDate, months} from './finance.js'
+import {formatDate, months, period, total} from './finance.js'
 
 export const NONE = 'none'
 export const DAY = 'day'
@@ -56,4 +56,34 @@ export function chartBars(rows, grouping, year, month) {
   if (grouping === MONTH)
     return monthsBetween(first.slice(0, 7), last.slice(0, 7)).map(key => bar(key, `${monthName(key).slice(0, 3)} ${key.slice(2, 4)}`))
   return [...new Set(dates)].map(key => bar(key, `${key.slice(8)}/${key.slice(5, 7)}`))
+}
+
+/**
+ * Lo que enseñan las gráficas: unidad, barra resaltada, movimientos y acumulado. Solo hay datos si los tiene el periodo elegido.
+ * Por meses, un mes se ve resaltado dentro de su año, y el acumulado llega hasta él. `rows` son los de todas las fechas.
+ */
+export function chartView(rows, grouping, year, month) {
+  const unit = grouping === NONE ? MONTH : grouping
+  const chosen = period(rows, year, month)
+  const upTo = year && month ? `${year}-${pad(month)}` : null
+  const annual = upTo && total(chosen) ? period(rows, year) : chosen
+  return {
+    unit,
+    selected: unit === YEAR && year ? String(year) : unit === MONTH ? upTo : null,
+    rows: unit === MONTH ? annual : chosen,
+    points: accumulated(upTo ? annual.filter(e => groupKey(e, MONTH) <= upTo) : chosen),
+  }
+}
+
+/** Nombre del periodo elegido. Año o mes 0 es que no se ha elegido. */
+export function periodLabel(year, month) {
+  if (!month) return year ? String(year) : 'Todos los años'
+  return year ? `${months[month - 1]} ${year}` : months[month - 1]
+}
+
+/** Dinero acumulado al final de cada mes, desde el primero con movimientos hasta el último. */
+export function accumulated(rows) {
+  const byMonth = new Map(groupRows(rows, MONTH).map(g => [g.key, total(g.rows)]))
+  let sum = 0
+  return chartBars(rows, MONTH, 0, 0).map(({key, label}) => ({key, label, cents: sum += byMonth.get(key) ?? 0}))
 }

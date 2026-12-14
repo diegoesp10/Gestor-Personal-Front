@@ -2,10 +2,10 @@ import React from 'react'
 
 export function Brand() {
   return (
-    <div className="flex items-center gap-2 text-[19px] font-bold tracking-tight">
-      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
-        <rect width="36" height="36" rx="11" fill="#c2f484"/>
-        <path d="M7 25V15l6-3v13zm8 0V10l6-3v18zm8 0V16l6-3v12z" fill="#20223e"/>
+    <div className="flex items-center gap-2.5 text-[19px] font-bold tracking-tight">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle className="fill-mint" cx="18" cy="18" r="18"/>
+        <path className="stroke-night" d="M11 22v-3.5M18 24V12m7 10v-6" strokeWidth="4.4" strokeLinecap="round"/>
       </svg>
       GestorPersonal
     </div>
