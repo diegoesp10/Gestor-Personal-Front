@@ -31,6 +31,10 @@ Lo más reciente, primero. Los de la API están en el [registro de Gestor-Person
 
 ### Corregido
 
+- La entrada pedía los datos antes de haber sesión y llenaba la consola de errores 401. Ahora solo pregunta si la hay.
+- El fondo de la entrada dejaba huecos claros junto a la muesca, en la barra de desplazamiento y mientras se abría la web. Ocupa toda la ventana.
+- «Entrar con Face ID» salía sin haberlo activado, y el iPhone acababa pidiendo un QR. Hasta entonces, la entrada explica cómo activarlo.
+- Activar Face ID en un dispositivo que ya tenía la llave, como al pasar de Safari a la app, daba un error.
 - En los móviles más estrechos, la cabecera se salía de la pantalla.
 - La política de seguridad bloqueaba el script que añade Cloudflare.
 

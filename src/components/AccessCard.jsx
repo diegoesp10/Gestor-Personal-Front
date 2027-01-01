@@ -21,7 +21,7 @@ export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, fo
   }
 
   return (
-    <div className="access min-h-dvh text-white grid place-items-center p-5">
+    <div className="access text-white grid place-items-center p-5">
       <div className="max-w-sm w-full">
         <Brand/>
         <form className="panel mt-8 text-ink p-7 grid gap-4" onSubmit={submit}>
@@ -47,6 +47,9 @@ export function AccessLink({onClick, children}) {
     </div>
   )
 }
+
+/** Aviso para debajo de la tarjeta, sobre el fondo oscuro. */
+export const AccessNote = ({children}) => <p className="mt-5 px-4 text-center text-[13px] text-night-soft">{children}</p>
 
 export function PasswordField({label, ...props}) {
   const [visible, setVisible] = useState(false)

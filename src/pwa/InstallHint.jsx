@@ -1,6 +1,6 @@
 import React from 'react'
 import {Download, Share} from 'lucide-react'
-import {AccessLink} from '../components/AccessCard.jsx'
+import {AccessLink, AccessNote} from '../components/AccessCard.jsx'
 import {isInstalled, isIos} from './device.js'
 import {useInstall} from './install.js'
 
@@ -9,9 +9,9 @@ export function InstallHint() {
   const install = useInstall()
   if (isInstalled()) return null
   if (isIos()) return (
-    <p className="mt-5 px-4 text-center text-[13px] text-night-soft">
+    <AccessNote>
       Para tenerlo como app, pulsa Compartir <Share className="inline size-4! -mt-1" aria-hidden="true"/> y «Añadir a pantalla de inicio».
-    </p>
+    </AccessNote>
   )
   if (!install) return null
   return <AccessLink onClick={install}><Download/>Instalar como app</AccessLink>

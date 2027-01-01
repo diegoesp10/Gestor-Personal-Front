@@ -1,11 +1,16 @@
 import React from 'react'
 import {FormDialog} from '../components/FormDialog.jsx'
-import {addDevice, decline, method} from './passkeys.js'
+import {addDevice, decline, isReady, method} from './passkeys.js'
 
 /** Recién entrado con la contraseña, propone no tener que escribirla más en este dispositivo. Se conteste lo que se conteste, sigue con `onClose`. */
 export function PasskeyOffer({password, onClose}) {
   async function activate() {
-    await addDevice(password)
+    try {
+      await addDevice(password)
+    } catch (e) {
+      // Si ya tenía su llave no falta nada: la próxima vez entrará con ella.
+      if (!isReady()) throw e
+    }
     await onClose()
   }
 

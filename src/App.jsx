@@ -46,6 +46,7 @@ const icons=[LayoutDashboard,ArrowLeftRight,CreditCard,House,Utensils,ShoppingBa
 const menu=pages.map((label,i)=>({id:i,label,Icon:icons[i],heading:i===PAYMENTS_PAGE?'Mis gastos':undefined}))
 const savedFinanceArea=()=>{const saved=localStorage.getItem('financeArea');return isFinanceArea(saved)?saved:EXPENSES}
 const savedArea=()=>{const saved=localStorage.getItem('area');return saved===TRAINING||isFinanceArea(saved)?saved:savedFinanceArea()}
+const OFFLINE='No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.'
 // Un menú propio no puede repetir una sección.
 const takenNames=[...pages,CARD]
 const defaultCategories={3:RENT,4:FOOD,[FUEL_PAGE]:FUEL}
@@ -60,22 +61,33 @@ export function App(){
  const [signedOut,setSignedOut]=useState(false),[user,setUser]=useState(''),[data,setData]=useState(null),[accounts,setAccounts]=useState([]),[selectedAccount,setAccount]=useState(ALL_ACCOUNTS),[error,fail]=useState('')
  const [year,setYear]=useState(current),[m,setMonth]=useState(0),[page,setPage]=useState(0),[tab,setTab]=useState(ALL_REST),[filters,setFilters]=useState(NO_PICKS),[grouping,setGrouping]=useState(NONE),[focus,setFocus]=useState(null)
  const [area,setArea]=useState(savedArea),[menus,setMenus]=useState([]),[types,setTypes]=useState([]),[adding,setAdding]=useState(false)
+ // Primero, la sesión: sin ella los datos no se pueden pedir.
+ async function enter(){
+  try{
+   const session=await api('session')
+   if(!session)return signOut()
+   setUser(session.username)
+  }catch{return fail(OFFLINE)}
+  await load()
+ }
  async function load(){
   try{
-   const [session,expenses,accounts,menus,types]=await Promise.all([api('session'),api('expenses'),api('accounts'),api('menus'),api('income-types')])
-   setUser(session.username);setAccounts(accounts);setMenus(menus);setTypes(types);setData(detailCardTotals(expenses));setSignedOut(false);fail('')
+   const [expenses,accounts,menus,types]=await Promise.all([api('expenses'),api('accounts'),api('menus'),api('income-types')])
+   setAccounts(accounts);setMenus(menus);setTypes(types);setData(detailCardTotals(expenses));setSignedOut(false);fail('')
   }catch(e){
    if(isSignedOut(e))return signOut()
-   fail('No se pudo actualizar. Comprueba la conexión e inténtalo de nuevo.')
+   fail(OFFLINE)
   }
  }
- function signOut(){setData(null);setSignedOut(true);fail('')}
- useEffect(()=>{load()},[])
- useRefresh(load)
+ function signOut(){setData(null);setUser('');setSignedOut(true);fail('')}
+ useEffect(()=>{enter()},[])
+ useRefresh(()=>{if(data)enter()})
  const custom=customOptions(data??[],menus)
  const ownMenus=useCustomMenus(EXPENSE_AREA,{menus,change,page,taken:takenNames,types:menuTypes,options:custom,onOpen:(next=0)=>changePage(next)})
- if(signedOut)return <Login onAccess={load}/>
- if(!data)return <div className="grid place-content-center min-h-screen">{error?<button className="btn" onClick={load}>{error} Reintentar</button>:'Cargando…'}</div>
+ if(signedOut)return <Login onAccess={enter}/>
+ // Hasta saber si hay sesión no se pinta nada, y se ve ya el fondo de la entrada.
+ if(!data&&!user&&!error)return null
+ if(!data)return <div className="grid place-content-center min-h-screen">{error?<button className="btn" onClick={enter}>{error} Reintentar</button>:'Cargando…'}</div>
  if(area===TRAINING)return <TrainingApp {...{user}} onArea={changeArea} onLogout={logout} onSignedOut={signOut}/>
  // La cuenta elegida filtra todas las áreas de finanzas. Si se ha eliminado, se ven todas.
  const account=accounts.some(a=>a.id===selectedAccount)?selectedAccount:ALL_ACCOUNTS

@@ -34,7 +34,11 @@ export async function signIn() {
 /** Añade este dispositivo. Pide la contraseña, porque quien lo tenga entrará sin ella. */
 export async function addDevice(password) {
   const {challengeId, options} = await api('passkeys/start', 'POST', {password})
-  const credential = await createPasskey(options)
+  const credential = await createPasskey(options).catch(e => {
+    // Ya tiene una llave, aunque este navegador no lo supiera: la app del iPhone no comparte nada con Safari, y el llavero de iCloud la trae de otro dispositivo.
+    if (e.cause?.name === 'InvalidStateError') localStorage.setItem(KEY, READY)
+    throw e
+  })
   const passkey = await api('passkeys', 'POST', {challengeId, credential, name: deviceName()})
   localStorage.setItem(KEY, READY)
   return passkey

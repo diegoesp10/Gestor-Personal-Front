@@ -38,7 +38,7 @@ La app del iPhone no comparte la sesión con Safari, así que la primera vez hay
 
 ### Entrar con Face ID
 
-Tras entrar con la contraseña, la web propone no volver a escribirla en ese dispositivo. Desde entonces se entra con Face ID, Touch ID, la huella, Windows Hello o el código del dispositivo. La contraseña sigue valiendo. En «Tu cuenta», que se abre al pulsar las iniciales del usuario, se añaden y se quitan dispositivos.
+Tras entrar con la contraseña, la web propone no volver a escribirla en ese dispositivo. Hasta que se activa, la pantalla de entrada solo explica cómo hacerlo. Desde entonces se entra con Face ID, Touch ID, la huella, Windows Hello o el código del dispositivo. La contraseña sigue valiendo. En «Tu cuenta», que se abre al pulsar las iniciales del usuario, se añaden y se quitan dispositivos.
 
 Usa llaves de acceso (passkeys, WebAuthn): el dispositivo reconoce a la persona y manda una firma, así que la cara y la huella no salen de él. En un iPhone se guardan en el llavero de iCloud, que tiene que estar activado, y sirven también en los demás dispositivos de Apple de la misma persona. Cada llave vale solo para el dominio en el que se creó, y en una dirección IP no se pueden usar.
 

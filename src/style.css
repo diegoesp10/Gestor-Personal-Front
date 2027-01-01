@@ -67,8 +67,15 @@
  td:first-child,th:first-child{@apply pl-4 sm:pl-6;}
 }
 @layer components{
- /* Pantallas de acceso. */
- .access{background:radial-gradient(80rem 50rem at 85% -10%,#5a49cf,transparent 60%),radial-gradient(50rem 40rem at 0 110%,#2f6f78,transparent 55%),var(--color-night)}
+ /*
+  * Pantallas de acceso, y la página vacía mientras se abre. El fondo es de toda la ventana y no de la pantalla: llega bajo la muesca y las barras del
+  * navegador, y lo que asoma al arrastrar más allá de los extremos y la barra de desplazamiento son del mismo color.
+  */
+ html:has(.access,#root:empty){background:var(--color-night);scrollbar-color:#5f5a94 var(--color-night)}
+ html:has(.access,#root:empty) body{background:none}
+ html:has(.access,#root:empty)::before{content:"";position:fixed;inset:-6rem 0;z-index:-1;background:radial-gradient(80rem 50rem at 85% 0,#5a49cf,transparent 60%),radial-gradient(50rem 40rem at 0 100%,#2f6f78,transparent 55%)}
+ .access{min-height:100dvh}
+ @media(min-width:64rem){.access{min-height:calc(100dvh - env(safe-area-inset-top))}}
  .icon-option{@apply grid place-items-center h-11 rounded-2xl border border-edge text-soft cursor-pointer hover:bg-paper has-checked:bg-accent-tint has-checked:border-accent has-checked:text-accent-deep has-focus-visible:outline-3 has-focus-visible:outline-[#9a8dff];}
  /* Pestañas de tipos. Con `scrollable`, en móvil se deslizan en una sola fila. */
  .type-picker{@apply flex flex-wrap gap-2;}

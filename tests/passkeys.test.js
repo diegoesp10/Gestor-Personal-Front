@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {credentialToJson, fromBase64Url, reasonOf, toBase64Url, toCreationOptions, toRequestOptions} from '../src/passkeys/webauthn.js'
+import {addDevice, decline, isReady} from '../src/passkeys/passkeys.js'
 import {deviceName} from '../src/pwa/device.js'
 
 const bytes = (...values) => new Uint8Array(values)
@@ -64,4 +65,23 @@ test('cada dispositivo tiene un nombre que se reconoce', () => {
     'Ordenador': ['Mozilla/5.0 (X11; Linux x86_64)', 0],
   }
   for (const [name, [userAgent, maxTouchPoints]] of Object.entries(names)) assert.equal(deviceName({userAgent, maxTouchPoints}), name)
+})
+
+test('un dispositivo que ya tenía su llave queda listo; si solo se cancela, no', async t => {
+  const stored = new Map()
+  t.mock.method(globalThis, 'fetch', async () => Response.json({challengeId: 'x', options: {challenge: 'AQI', user: {id: 'Aw'}}}))
+  const before = {localStorage: Object.getOwnPropertyDescriptor(globalThis, 'localStorage'), navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator')}
+  t.after(() => { for (const [name, value] of Object.entries(before)) value ? Object.defineProperty(globalThis, name, value) : delete globalThis[name] })
+  const define = (name, value) => Object.defineProperty(globalThis, name, {value, configurable: true})
+  const failWith = name => define('navigator', {credentials: {create: async () => { throw Object.assign(new Error(name), {name}) }}})
+  define('localStorage', {getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key)})
+
+  failWith('NotAllowedError')
+  await assert.rejects(addDevice('clave'), /Inténtalo otra vez/)
+  assert.equal(isReady(), false)
+
+  decline()
+  failWith('InvalidStateError')
+  await assert.rejects(addDevice('clave'), /ya está añadido/)
+  assert.equal(isReady(), true)
 })
