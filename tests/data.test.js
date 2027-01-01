@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {csv,detailCardTotals,group,parseCents,period,total} from '../src/finance.js'
+import {csv,detailCardTotals,group,parseCents,period,total,signed,spent} from '../src/finance.js'
 import {matchesFilter} from '../src/filters.js'
 import {chartBars,chartView,DAY,groupRows,MONTH,NONE,periodLabel,YEAR} from '../src/grouping.js'
 
@@ -86,4 +86,9 @@ test('importes escritos a mano',()=>{
  assert.equal(parseCents(' 12,5 '),1250)
  assert.equal(parseCents('0.29'),29)
  assert.equal(parseCents('1234567,89'),123456789)
+})
+
+test('los gastos se escriben con − y los ingresos con +, y el cero sin signo', () => {
+  const plain = text => text.replace(/\s/g, ' ')
+  assert.deepEqual([spent(123456), signed(123456), signed(-50), spent(0), signed(0)].map(plain), ['−1.234,56 €', '+1.234,56 €', '−0,50 €', '0,00 €', '0,00 €'])
 })

@@ -47,6 +47,32 @@
  /* Pantallas de acceso. */
  .access{background:radial-gradient(80rem 50rem at 85% -10%,#5a49cf,transparent 60%),radial-gradient(50rem 40rem at 0 110%,#2f6f78,transparent 55%),var(--color-night)}
  .icon-option{@apply grid place-items-center h-11 rounded-2xl border border-edge text-soft cursor-pointer hover:bg-paper has-checked:bg-accent-tint has-checked:border-accent has-checked:text-accent-deep has-focus-visible:outline-3 has-focus-visible:outline-[#9a8dff];}
+ /* Pestañas de tipos. Con `scrollable`, en móvil se deslizan en una sola fila. */
+ .type-picker{@apply flex flex-wrap gap-2;}
+ .type-picker button{@apply inline-flex items-center gap-2 h-10 pl-1.5 pr-4 rounded-full border border-edge bg-white text-[13px] font-semibold text-soft whitespace-nowrap hover:bg-paper;}
+ .type-picker .symbol{@apply size-7;}
+ .type-picker .symbol svg{width:15px;height:15px}
+ .type-picker button[aria-pressed=true]{@apply bg-accent border-accent text-white;}
+ .type-picker button[aria-pressed=true] .symbol{@apply bg-white/20 text-white;}
+ .type-picker.scrollable{@apply max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4;scrollbar-width:none}
+ /* Más baja, para elegir varias opciones en un filtro. */
+ .type-picker.is-compact{@apply gap-1.5;}
+ /* Todas las opciones en una fila, del mismo ancho. */
+ .type-picker.is-even{@apply grid grid-flow-col auto-cols-fr;}
+ .type-picker.is-even button{@apply justify-center max-sm:h-9 max-sm:px-1 max-sm:gap-1.5 max-sm:text-xs;}
+ .type-picker.is-even .symbol{@apply max-sm:size-6;}
+ .type-picker.is-compact button{@apply h-8 sm:h-9 px-3 sm:px-3.5 gap-1.5 max-sm:text-xs;}
+ .type-picker.is-compact button:has(.symbol){@apply pl-1 sm:pl-1.5;}
+ .type-picker.is-compact.is-plain button{@apply h-8 px-3 text-xs;}
+ .type-picker.is-compact .symbol{@apply size-6;}
+ .type-picker.is-compact .symbol svg{width:13px;height:13px}
+ .filter-panel{@apply mx-3 sm:mx-6 mb-4 p-4 sm:p-5 flex flex-col gap-5 rounded-3xl bg-wash border border-line;animation:select-in .14s ease-out}
+ .filter-label{@apply pb-2 text-[11px] font-semibold uppercase tracking-wider text-soft;}
+ .filter-input{@apply block text-xs text-soft;}
+ .filter-input .field{@apply mt-1 max-sm:px-3 text-ink;}
+ /* En móvil no cabe con la fecha entera, y el campo ya se abre al tocarlo. */
+ @media(max-width:40rem){:is(.filter-input,.dialog-body) ::-webkit-calendar-picker-indicator{display:none}}
+ .filter-count{@apply grid place-items-center min-w-5 h-5 px-1 -mr-1.5 rounded-full bg-accent text-white text-[11px] font-semibold tabular-nums;}
  .suggestions{@apply absolute left-0 right-0 top-full mt-1.5 p-1.5 max-h-72 overflow-y-auto bg-white border border-line rounded-3xl z-20;box-shadow:var(--shadow-flyout)}
  .search-chip{@apply inline-flex items-center gap-1.5 rounded-full bg-accent-tint text-accent-deep px-3 py-1 text-xs font-semibold hover:bg-[#dfdaff] max-w-full break-all;}
  .search-chip svg.lucide{width:14px;height:14px;flex-shrink:0}
@@ -54,16 +80,30 @@
  .area-switch{@apply fixed left-1/2 lg:left-[calc(50%+8.25rem)] -translate-x-1/2 z-20 flex gap-1 p-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-line;bottom:calc(78px + max(6px,env(safe-area-inset-bottom)));box-shadow:var(--shadow-flyout)}
  .area-switch button{@apply inline-flex items-center gap-2 px-3.5 lg:px-5 h-10 lg:h-11 rounded-full text-xs lg:text-sm font-semibold whitespace-nowrap text-soft hover:bg-paper;}
  .area-switch button[aria-pressed=true]{@apply bg-accent text-white;}
+ /* Cambio de espacio, dentro del menú oscuro. */
+ .space-switch{@apply flex lg:w-full gap-1 p-1 rounded-full bg-white/8;}
+ .space-switch button{@apply lg:grow inline-flex items-center justify-center gap-1.5 h-9 px-3 lg:px-2.5 rounded-full text-xs font-semibold whitespace-nowrap text-night-soft hover:bg-white/8;}
+ .space-switch button[aria-pressed=true]{@apply bg-mint text-night;}
+ .space-switch svg.lucide{@apply lg:hidden;}
  /* En móvil no caben las cuatro áreas con icono. */
  @media(max-width:480px){.area-switch button{padding-inline:12px}.area-switch svg{display:none}}
  @media(min-width:64rem){.area-switch{bottom:24px}}
  .ticket-dialog{@apply m-auto w-[min(450px,94vw)] max-h-[88dvh] rounded-[28px] bg-white text-ink text-left p-5 sm:p-6 shadow-2xl font-normal;}
+ .ticket-dialog.is-wide{width:min(640px,96vw)}
+ /* Mide lo mismo con cualquier contenido: solo se desplaza la parte central. */
+ .ticket-dialog.is-steady{@apply overflow-hidden;width:min(640px,96vw);height:min(860px,92dvh);max-height:none}
+ .ticket-dialog.is-steady form{@apply flex flex-col h-full;}
+ .ticket-dialog.is-steady .dialog-body{--gap:1.25rem;@apply grow min-h-0 flex flex-col overflow-y-auto pb-4 *:shrink-0 sm:[--gap:1.5rem];margin-inline:calc(-1*var(--gap));padding-inline:var(--gap);scrollbar-gutter:stable}
+ .ticket-dialog.is-steady .dialog-actions{@apply mt-0 pt-4 border-t border-line;}
+ /* Con ratón, la barra ocupa 10 px: salen del margen, para que los campos no se estrechen. */
+ @media(pointer:fine){.ticket-dialog.is-steady .dialog-body{padding-right:calc(var(--gap) - 10px)}}
  .ticket-dialog::backdrop{background:rgb(29 27 58 / 50%);backdrop-filter:blur(4px)}
  .ticket-picker{@apply mt-4 flex w-full flex-col items-center gap-1.5 rounded-3xl border border-dashed border-[#b9b0f5] bg-accent-wash py-5 px-2 text-accent-deep hover:bg-accent-tint;}
  .ticket-dialog li{min-width:0}
  .panel{@apply bg-white rounded-3xl min-w-0;box-shadow:var(--shadow-panel)}
  .btn,.primary,.field{@apply bg-white border border-edge min-h-10 rounded-full px-4 text-[13px] font-medium min-w-0;}
  .btn,.primary{@apply inline-flex items-center gap-2 justify-center hover:bg-paper;}
+ .btn.is-active{@apply bg-accent-tint border-accent/40 text-accent-deep;}
  .primary{@apply bg-accent text-white border-transparent font-semibold px-4 sm:px-5 hover:bg-accent-deep sm:min-h-11 sm:text-sm;box-shadow:0 8px 18px -8px #6454dfb3}
  .field{height:42px}
  /* Sin las flechas de subir y bajar: en un importe estorban. */
@@ -77,7 +117,7 @@
  .summary{@apply grid grid-cols-2 xl:grid-cols-[1.35fr_repeat(4,1fr)] gap-3 sm:gap-5;}
  .summary article{@apply min-w-0 flex flex-col gap-3 p-3.5 sm:px-5 sm:py-5 text-[12px] sm:text-sm font-medium;}
  .summary strong{@apply font-semibold text-[clamp(1.13rem,1.75vw,1.75rem)] tracking-tight leading-tight;}
- .summary small{@apply text-xs text-soft whitespace-nowrap;}
+ .summary small{@apply text-xs text-soft truncate;}
  .hero{@apply relative rounded-3xl overflow-hidden isolate text-white;background:linear-gradient(130deg,#4a3cc4,#7a62ea 62%,#a583f2);box-shadow:0 16px 30px -16px #6454dfb3}
  .hero .symbol{background:#ffffff2e;color:#fff}
  .hero strong{@apply xl:text-[clamp(1.5rem,2.1vw,2.1rem)];}
@@ -102,17 +142,38 @@
  .select-label{@apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-soft;}
  .select-scroll{@apply grid place-items-center h-6 text-faint;}
  .periods{@apply w-full text-left;}
- .periods :is(th,td){@apply max-sm:px-1.5 max-sm:text-xs;}
- .periods :is(th,td):first-child{@apply max-sm:pl-4;}
- .periods :is(th,td):nth-child(5){@apply max-sm:pr-4;}
+ .periods :is(th,td){@apply max-sm:px-1 max-sm:text-xs max-sm:tracking-tight;}
+ .periods :is(th,td):first-child{@apply max-sm:pl-3.5;}
+ .periods :is(th,td):nth-child(5){@apply max-sm:pr-3.5;}
  .ledger{@apply w-full text-left md:table-fixed;}
  .sort-header{@apply inline-flex items-center gap-1.5 -mx-2 px-2 py-1 rounded-full font-semibold cursor-pointer hover:bg-accent-tint hover:text-accent-deep;}
  .sort-header.is-active{@apply text-accent-deep;}
  .sort-header svg.lucide{width:13px;height:13px;flex-shrink:0}
  .sort-header:not(.is-active) svg{opacity:.45}
+ /* Entrenamientos. */
+ :is(.ticket-dialog,.dialog-body,.exercise-list,.session-scroll){scrollbar-width:thin;scrollbar-color:var(--color-edge) transparent}
+ .field.is-long{@apply h-auto rounded-3xl py-2.5 resize-y;min-height:70px}
+ .set-row{@apply grid grid-cols-[1.25rem_1fr_1fr_2.25rem] gap-2 items-center;}
+ .exercise-picker[open]{@apply flex flex-col;height:min(720px,88dvh)}
+ .muscle-filter{@apply flex gap-1.5 mt-3 shrink-0 overflow-x-auto sm:flex-wrap sm:overflow-visible;scrollbar-width:none}
+ .muscle-filter button{@apply h-8 px-3 rounded-full border border-edge text-xs font-semibold whitespace-nowrap text-soft hover:bg-paper;}
+ .muscle-filter button[aria-pressed=true]{@apply bg-accent border-accent text-white;}
+ .exercise-list{@apply grow min-h-0 mt-2 -mx-2 px-2 overflow-y-auto;}
+ .exercise-option{@apply grow min-w-0 flex flex-col items-start gap-0.5 px-3 py-2 rounded-2xl text-left hover:bg-accent-wash;}
+ .calendar :is(th,td){@apply p-0.5 border-0 bg-transparent text-center;}
+ .day-cell{@apply relative flex flex-col items-center justify-center gap-1 h-11 w-full rounded-2xl text-[13px] tabular-nums hover:bg-paper;}
+ .day-cell.is-today{@apply font-bold text-accent-deep;}
+ .day-cell[aria-pressed=true]{@apply bg-accent-tint;}
+ .day-dots{@apply flex gap-1 h-1.5;}
+ .day-dots i{@apply size-1.5 rounded-full;}
+ .session-row{@apply w-full flex items-center gap-3 px-4 sm:px-6 py-3 text-left hover:bg-accent-wash;}
  .expense-row{@apply cursor-pointer hover:bg-accent-wash;}
  .group-row{@apply cursor-pointer bg-wash hover:bg-accent-wash;}
  .expense-row.is-saved{animation:saved 2.4s ease-out}
+ /* El movimiento al que se ha llegado desde otra parte: destella y se queda marcado. */
+ .expense-row.is-opened{@apply bg-accent-tint;animation:opened 2.4s ease-out}
+ /* Fila de una tarjeta que lleva a un movimiento: el fondo sobresale para no mover su contenido. */
+ .open-row{@apply -mx-2.5 px-2.5 py-1.5 rounded-2xl cursor-pointer hover:bg-accent-wash;}
  .check-button{@apply flex items-center gap-2 mt-2 min-h-10 px-4 rounded-full border border-edge bg-white text-[13px] font-medium! text-soft cursor-pointer select-none hover:border-positive has-checked:bg-positive-wash has-checked:border-positive has-checked:text-positive has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#9a8dff];transition:background .16s,color .16s,border-color .16s}
  .check-button svg{flex-shrink:0}
  .check-mark{@apply ml-auto grid place-items-center size-5 shrink-0 rounded-full border-2 border-edge;transition:background .16s,border-color .16s}
@@ -134,6 +195,7 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes select-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes saved{from{background:#dcf8e5}}
+@keyframes opened{from{background:#c9c0ff}}
 /* En móvil la tabla pasa a lista y la fila editable a un formulario de dos columnas. */
 .ledger-panel{container-type:inline-size}
 @container (max-width:880px){

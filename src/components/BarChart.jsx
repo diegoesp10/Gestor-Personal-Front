@@ -12,10 +12,11 @@ function minBarWidth(unit, year, m) {
 }
 
 /**
- * Columnas por periodo con una o más series, juntas o, con `stacked`, una sobre otra. `bars` es [{key, label, short, values}], con un valor por serie,
- * Los valores negativos salen por debajo del cero. `describe` da el texto de cada barra y `colorOf(serie, clave)` su color.
+ * Columnas por periodo con una o más series, juntas o, con `stacked`, una sobre otra. `bars` es [{key, label, short, values}], con un valor por serie, en céntimos
+ * o en las centésimas de otra unidad, que `format` escribe en el eje. Los negativos salen por debajo del cero. `describe` da el texto de cada barra
+ * y `colorOf(serie, clave)` su color.
  */
-export function BarChart({bars, unit, year, m, selected, onSelect, onHover, describe, colorOf, stacked = false}) {
+export function BarChart({bars, unit, year, m, selected, onSelect, onHover, describe, colorOf, format, stacked = false}) {
   const scroller = useRef(null)
   const scale = axisScale(bars.flatMap(b => stacked ? sum(b.values) : b.values))
   const zero = scale.y(0)
@@ -30,7 +31,7 @@ export function BarChart({bars, unit, year, m, selected, onSelect, onHover, desc
 
   return (
     <div className="relative h-44 ml-12 mt-3 mb-9">
-      <Grid scale={scale}/>
+      <Grid {...{scale, format}}/>
       <div ref={scroller} className="absolute inset-x-0 top-0 -bottom-9 overflow-x-auto overflow-y-hidden">
         <div className="flex h-44" style={{minWidth: bars.length * minWidth}}>
           {bars.map(bar => (

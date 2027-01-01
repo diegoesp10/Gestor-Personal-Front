@@ -1,6 +1,6 @@
-import {Car, CreditCard, Droplet, Fuel, HeartPulse, House, Plus, Shirt, ShoppingBag, Ticket, Utensils, Wifi, Zap} from 'lucide-react'
+import {Car, CreditCard, Droplet, Fuel, HeartPulse, House, LayoutGrid, Plus, Shirt, ShoppingBag, Ticket, Utensils, Wifi, Zap} from 'lucide-react'
 import {cleanName, CUSTOM_NAME_LENGTH, customValue, sameName} from './custom.js'
-import {CARD, cats, group, groups} from './finance.js'
+import {apart, CARD, cats, FUEL_PAGE, group, groups} from './finance.js'
 import {customOption, customOptionsOf, EXPENSE_AREA, menusOf} from './menus/menus.js'
 import {typeSeries} from './series.js'
 import {VIOLET, BROWN, CYAN, GRAY, TEAL, LIME, PINK, ORANGE, LILAC, SKY, GOLD} from './theme.js'
@@ -30,6 +30,12 @@ export const groupStyles = [styles[CARD], styles.Alquiler, styles.Comida, {Icon:
 export const categoryOptions = cats.map(value => ({value, label: labels[value] ?? value, tag: value, ...styles[value]}))
 /** Para repartir totales: de los de tarjeta solo queda lo que no se ha detallado. */
 export const spendingOptions = categoryOptions.map(o => o.value === CARD ? {...o, label: groups[0]} : o)
+/** Icono del menú de cada categoría de serie que puede tenerlo: las demás ya tienen su sección. */
+const menuIcons = {
+  Alquiler: 'building', Energía: 'bolt', Agua: 'drop', Internet: 'wifi',
+  Ropa: 'shirt', Ocio: 'ticket', Transporte: 'bus', Salud: 'health', Otros: 'folder',
+}
+export const menuTypes = categoryOptions.filter(o => menuIcons[o.value]).map(o => ({...o, icon: menuIcons[o.value]}))
 export const NEW_CATEGORY = 'nueva-categoria'
 const expenseMenus = menus => menusOf(menus, EXPENSE_AREA)
 export const categoryOf = (expense, menus = []) => categoryOptions.find(o => o.value === expense.category)
@@ -39,6 +45,18 @@ export const categorySeries = (rows, menus = []) =>
   typeSeries(rows, {types: spendingOptions, other: 'Otros', typeOf: e => e.category, labelOf: category => categoryOf({category}, menus).label})
 /** Categorías propias: las de los menús creados y las que ya tienen gastos. */
 export const customOptions = (data, menus = []) => customOptionsOf(data.map(e => e.category), expenseMenus(menus), styles.Otros)
+/** Sección del menú en la que está un gasto: el menú propio de su categoría, si lo tiene, o la página de su grupo. */
+export function sectionOf(expense, menus = []) {
+  if (expenseMenus(menus).some(m => m.category === expense.category)) return expense.category
+  return apart(expense) ? FUEL_PAGE : group(expense) + 2
+}
+/** Pestañas de Resto de gastos: todos juntos o una de sus categorías. */
+export const ALL_REST = ''
+export const restTabs = custom => [
+  {value: ALL_REST, label: 'Todos', Icon: LayoutGrid, color: VIOLET},
+  ...categoryOptions.filter(({value}) => group({category: value}) === 3 && !apart({category: value})),
+  ...custom,
+]
 export function newCategory(text, custom) {
   const label = cleanName(text)
   if (!label || label.length > CUSTOM_NAME_LENGTH) return null
@@ -53,10 +71,8 @@ export const categoryGroups = [1, 2, 3, 0].map(i => ({
   options: categoryOptions.filter(({value}) => group({category: value}) === i),
 }))
 
-export const groupsWithCustom = (custom, edit = false) => [
+/** Opciones para elegir la categoría de un gasto, con las propias y la de crear otra. */
+export const groupsWithCustom = custom => [
   ...categoryGroups,
-  ...(custom.length || edit ? [{label: 'Mis categorías', options: [
-    ...custom,
-    ...(edit ? [{value: NEW_CATEGORY, label: 'Nueva categoría', Icon: Plus, color: VIOLET}] : []),
-  ]}] : []),
+  {label: 'Mis categorías', options: [...custom, {value: NEW_CATEGORY, label: 'Nueva categoría', Icon: Plus, color: VIOLET}]},
 ]

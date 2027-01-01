@@ -1,5 +1,6 @@
 import React from 'react'
-import {MAX_BALANCE, MoneyInput} from '../components/MoneyInput.jsx'
+import {MAX_BALANCE} from '../components/amounts.js'
+import {MoneyInput} from '../components/MoneyInput.jsx'
 import {entityLabel} from '../finance.js'
 
 // Dentro de una ventana los desplegables son nativos: los de la web se pintan en la página y quedarían detrás.

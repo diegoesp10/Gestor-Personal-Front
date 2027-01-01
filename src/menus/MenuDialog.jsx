@@ -1,12 +1,17 @@
 import React, {useEffect, useId, useRef, useState} from 'react'
 import {Trash2, X} from 'lucide-react'
-import {CUSTOM_NAME_LENGTH} from '../custom.js'
-import {DEFAULT_ICON, icons} from './menus.js'
+import {TypePicker} from '../components/TypePicker.jsx'
+import {CUSTOM_NAME_LENGTH, sameName} from '../custom.js'
+import {IconPicker} from './IconPicker.jsx'
+import {DEFAULT_ICON} from './menus.js'
 
 const errors = {409: 'Ya tienes un menú con ese nombre.'}
 
-/** Alta y edición de un menú propio. Sin `menu.id` es el alta. Se abre al montarse. */
-export function MenuDialog({menu, onSave, onDelete, onClose}) {
+/**
+ * Alta y edición de un menú propio. Sin `menu.id` es el alta. Se abre al montarse.
+ * `suggestions` son los tipos que ya existen y aún no tienen menú. Con `fixedName` solo se puede cambiar el icono.
+ */
+export function MenuDialog({menu, suggestions, fixedName, onSave, onDelete, onClose}) {
   const dialog = useRef(null)
   const heading = useId()
   const [name, setName] = useState(menu.name ?? '')
@@ -27,6 +32,13 @@ export function MenuDialog({menu, onSave, onDelete, onClose}) {
     }
   }
 
+  function choose(value) {
+    const type = suggestions.find(s => s.value === value)
+    setName(type.label)
+    if (type.icon) setIcon(type.icon)
+    setError('')
+  }
+
   function submit(event) {
     event.preventDefault()
     if (!busy) run(() => onSave(name, icon))
@@ -41,22 +53,18 @@ export function MenuDialog({menu, onSave, onDelete, onClose}) {
         </div>
         <label className="block mt-4">Nombre
           <input className="field" placeholder="Ej. Gimnasio" required pattern=".*\S.*" maxLength={CUSTOM_NAME_LENGTH} autoComplete="off" autoFocus
-            value={name} onChange={e => { setName(e.target.value); setError('') }}/>
+            readOnly={fixedName} value={name} onChange={e => { setName(e.target.value); setError('') }}/>
         </label>
-        <fieldset className="mt-4">
-          <legend className="font-semibold text-sm mb-2">Icono</legend>
-          <div className="grid grid-cols-6 gap-2">
-            {Object.entries(icons).map(([key, {Icon, label}]) => (
-              <label key={key} title={label} className="icon-option">
-                <input type="radio" name="icon" className="sr-only" aria-label={label} checked={icon === key} onChange={() => setIcon(key)}/><Icon/>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {fixedName && <p className="muted mt-2">Es un tipo de la aplicación: solo puedes cambiar su icono.</p>}
+        {suggestions.length > 0 && <div className="mt-4">
+          <p className="font-semibold text-sm mb-2">O elige uno que ya existe</p>
+          <TypePicker label="Tipos que ya existen" options={suggestions} value={suggestions.find(s => sameName(s.label, name))?.value} onChange={choose}/>
+        </div>}
+        <IconPicker value={icon} onChange={setIcon}/>
         {error && <p role="alert" className="text-sm text-red-700 mt-3">{error}</p>}
         {confirming
           ? <div className="mt-5">
-            <p className="muted">Se quita el menú «{menu.name}». Sus movimientos no se borran: siguen en la sección de otros.</p>
+            <p className="muted">Se quita el menú «{menu.name}». Sus movimientos no se borran: siguen en las demás secciones.</p>
             <div className="flex gap-2 justify-end mt-3">
               <button type="button" className="btn" disabled={busy} onClick={() => setConfirming(false)}>Volver</button>
               <button type="button" className="btn text-red-700!" disabled={busy} onClick={() => run(onDelete)}><Trash2/>Quitar menú</button>

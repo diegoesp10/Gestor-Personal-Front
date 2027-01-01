@@ -9,13 +9,14 @@ import {COMPARE} from '../components/AreaSwitch.jsx'
 import {Layout} from '../components/Layout.jsx'
 import {Select} from '../components/Select.jsx'
 import {StatCard} from '../components/StatCard.jsx'
-import {dateRange, money} from '../finance.js'
+import {dateRange, signed, spent} from '../finance.js'
 import {MONTH, YEAR} from '../grouping.js'
+import {LatestMovements} from '../latest/LatestMovements.jsx'
 import {BalanceTrend} from './BalanceTrend.jsx'
 import {accumulatedBalance, hasData, merge, monthlyBalance, sameMonthsLastYear, savingRate, yearlyBalance} from './compare.js'
 import {Delta} from './Delta.jsx'
 import {FaceToFace} from './FaceToFace.jsx'
-import {balanceColor, EXPENSE_COLOR, INCOME_COLOR, percent, signed} from './format.js'
+import {balanceColor, EXPENSE_COLOR, INCOME_COLOR, percent} from './format.js'
 import {IncomeSplit} from './IncomeSplit.jsx'
 import {MonthMap} from './MonthMap.jsx'
 import {PeriodTable} from './PeriodTable.jsx'
@@ -30,8 +31,9 @@ const latest = periods => periods.findLast(hasData) ?? periods.at(-1)
 /**
  * Compara los ingresos con los gastos, también los compartidos, que cuentan enteros.
  * Los gastos llegan ya cargados; los ingresos los pide al abrirse. Con una cuenta elegida, compara solo lo suyo.
+ * `onMovement(movimiento)` abre uno en su sección y `onGroup({isIncome, category?, concept?, period})`, los de una categoría o un concepto.
  */
-export function CompareApp({user, expenses, accounts, account, onAccount, onArea, onLogout, onSignedOut}) {
+export function CompareApp({user, expenses, accounts, account, onAccount, onArea, onMovement, onGroup, onLogout, onSignedOut}) {
   const [incomes, setIncomes] = useState(null)
   const [error, setError] = useState('')
   const [page, setPage] = useState(0)
@@ -74,15 +76,17 @@ export function CompareApp({user, expenses, accounts, account, onAccount, onArea
   const lastYear = year ? sameMonthsLastYear(months, all) : null
   const yearGroups = [{options: [{value: '0', label: 'Todos los años'}]}, {options: years.map(y => ({value: y.key, label: y.label})).reverse()}]
   // La variación respecto al año anterior o, si no se puede comparar, la media de los meses con datos.
-  const note = (key, lessIsBetter) => lastYear?.[key]
+  const note = (key, format, lessIsBetter) => lastYear?.[key]
     ? <Delta now={period[key]} before={lastYear[key]} label={lastYear.label} lessIsBetter={lessIsBetter}/>
-    : money(Math.round(period[key] / (months.filter(m => m[key]).length || 1))) + ' al mes'
+    : format(Math.round(period[key] / (months.filter(m => m[key]).length || 1))) + ' al mes'
 
   const month = months.find(m => m.key === monthKey) ?? latest(months)
   const previous = all[all.indexOf(month) - 1]
   const monthReferences = [...(previous ? [{...previous, label: previous.label.toLowerCase()}] : []), sameMonthsLastYear([month], all)]
   const yearOpen = years.find(y => y.key === yearKey) ?? latest(years)
   const yearReferences = [sameMonthsLastYear(all.filter(m => m.key.startsWith(yearOpen.key)), all)]
+
+  const latestMovements = <LatestMovements accounts={accounts} account={account} version={expenses} onMovement={onMovement} onSignedOut={onSignedOut}/>
 
   return (
     <Layout {...layout}>
@@ -95,28 +99,31 @@ export function CompareApp({user, expenses, accounts, account, onAccount, onArea
       {page === 0 && <>
         <div className="summary">
           <HeroCard label="Balance" value={signed(period.balance)} note={year ? period.label : dateRange([...period.incomes, ...period.expenses]) || period.label} className="max-xl:col-span-2"/>
-          <StatCard label="Ingresos" Icon={ArrowDownLeft} color={INCOME_COLOR} value={money(period.income)} note={note('income')}/>
-          <StatCard label="Gastos" Icon={ArrowUpRight} color={EXPENSE_COLOR} value={money(period.expense)} note={note('expense', true)}/>
+          <StatCard label="Ingresos" Icon={ArrowDownLeft} color={INCOME_COLOR} value={signed(period.income)} note={note('income', signed)}/>
+          <StatCard label="Gastos" Icon={ArrowUpRight} color={EXPENSE_COLOR} value={spent(period.expense)} note={note('expense', spent, true)}/>
           <StatCard label="Ahorro" Icon={PiggyBank} color={balanceColor(period.balance)} value={percent(savingRate(period))} note="De lo que entra"/>
           <StatCard label="En positivo" Icon={CalendarCheck} color={VIOLET} value={`${months.filter(m => m.balance > 0).length} de ${period.months}`} note="Meses con datos"/>
         </div>
+        {latestMovements}
         <div className="grid grid-cols-1 xl:grid-cols-[1.55fr_1fr] gap-5">
           <BalanceTrend title="Ingresos y gastos" periods={months} total={period} unit={MONTH} year={year} onSelect={openMonth}/>
           <div className="grid grid-cols-1 gap-5 content-start">
             <IncomeSplit period={period}/>
-            <AreaChart title="Ahorro acumulado" points={accumulatedBalance(months)} color={balanceColor(period.balance)}/>
+            <AreaChart title="Ahorro acumulado" format={signed} points={accumulatedBalance(months)} color={balanceColor(period.balance)}/>
           </div>
         </div>
       </>}
 
       {page === BY_MONTH && <>
-        <FaceToFace period={month} periods={all} references={monthReferences} onSelect={openMonth}/>
+        {latestMovements}
+        <FaceToFace period={month} periods={all} references={monthReferences} onSelect={openMonth} {...{onMovement, onGroup}}/>
         <BalanceTrend title="Ingresos y gastos por mes" periods={months} total={period} unit={MONTH} year={year} selected={month.key} onSelect={openMonth}/>
         <PeriodTable title="Todos los meses" periods={months} total={period} selected={month.key} onSelect={openDetail(setMonthKey)}/>
       </>}
 
       {page === BY_YEAR && <>
-        <FaceToFace period={yearOpen} periods={years} references={yearReferences} onSelect={setYearKey}/>
+        {latestMovements}
+        <FaceToFace period={yearOpen} periods={years} references={yearReferences} onSelect={setYearKey} {...{onMovement, onGroup}}/>
         <MonthMap months={all} onSelect={openMonth}/>
         <BalanceTrend title="Ingresos y gastos por año" periods={years} total={merge(all, {label: 'Todos los años'})} unit={YEAR} year={0} selected={yearOpen.key} onSelect={setYearKey}/>
         <PeriodTable title="Todos los años" periods={years} total={merge(all, {})} selected={yearOpen.key} onSelect={openDetail(setYearKey)}/>

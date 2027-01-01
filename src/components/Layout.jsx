@@ -1,14 +1,15 @@
 import React, {useEffect, useRef} from 'react'
 import {LogOut, Plus} from 'lucide-react'
-import {AreaSwitch} from './AreaSwitch.jsx'
+import {AreaSwitch, TRAINING} from './AreaSwitch.jsx'
 import {Brand} from './Brand.jsx'
 import {MoreMenu} from './MoreMenu.jsx'
+import {SpaceSwitch} from './SpaceSwitch.jsx'
 
 /** Entradas que se ven en la barra inferior del móvil. Las demás van en «Más». */
 const BAR_SIZE = 5
 
 /**
- * Marco común de las áreas: cuentas, gastos, ingresos y comparador. `pages` son las entradas del menú de la actual:
+ * Marco común de las áreas: cuentas, gastos, ingresos, comparador y entrenamientos. `pages` son las entradas del menú de la actual:
  * [{id, label, Icon, heading?}], donde `heading` es el rótulo que las precede en escritorio. Con `onAdd` se pueden crear más, y `addLabel` dice qué se crea.
  */
 export function Layout({area, onArea, pages, page, onPage, onAdd, addLabel = 'menú', user, onLogout, children}) {
@@ -20,7 +21,10 @@ export function Layout({area, onArea, pages, page, onPage, onAdd, addLabel = 'me
   return (
     <div className="lg:pl-66">
       <aside>
-        <div className="flex justify-between items-center lg:mb-10"><Brand/><button className="lg:hidden" aria-label="Salir" onClick={onLogout}><LogOut/></button></div>
+        <div className="flex justify-between items-center gap-3 lg:flex-col lg:items-stretch lg:gap-6 lg:mb-7">
+          <Brand/>
+          <div className="flex items-center gap-4"><SpaceSwitch area={area} onChange={onArea}/><button className="lg:hidden" aria-label="Salir" onClick={onLogout}><LogOut/></button></div>
+        </div>
         <nav ref={nav}>
           {pages.map(({id, label, Icon, heading}, i) => (
             <React.Fragment key={id}>
@@ -38,7 +42,7 @@ export function Layout({area, onArea, pages, page, onPage, onAdd, addLabel = 'me
         </div>
       </aside>
       <main className="mx-auto max-w-[1500px] px-4 sm:px-7 xl:px-10 pt-6 lg:pt-9 pb-44 lg:pb-28 space-y-5">{children}</main>
-      <AreaSwitch area={area} onChange={onArea}/>
+      {area !== TRAINING && <AreaSwitch area={area} onChange={onArea}/>}
     </div>
   )
 }

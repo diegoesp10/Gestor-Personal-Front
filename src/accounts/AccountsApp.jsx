@@ -6,11 +6,13 @@ import {Layout} from '../components/Layout.jsx'
 import {PageTitle} from '../components/PageTitle.jsx'
 import {StatCard} from '../components/StatCard.jsx'
 import {EXPENSE_COLOR, INCOME_COLOR} from '../compare/format.js'
-import {entityLabel, money} from '../finance.js'
+import {entityLabel, money, signed, spent} from '../finance.js'
+import {LatestMovements} from '../latest/LatestMovements.jsx'
 import {AccountCard} from './AccountCard.jsx'
 import {AccountDialog} from './AccountDialog.jsx'
 import {accountKinds, BANK, CASH, hasBalance, moneyByKind} from './accounts.js'
 import {BalanceDialog} from './BalanceDialog.jsx'
+import {unpaidCents} from './cards.js'
 import {CardDialog} from './CardDialog.jsx'
 import {CardList} from './CardList.jsx'
 import {MovementTable} from './MovementTable.jsx'
@@ -26,9 +28,10 @@ const countNote = ({pending, count}) => pending ? `Falta el saldo de ${pending} 
 
 /**
  * Área de cuentas: el dinero en bancos y en efectivo, las tarjetas de cada cuenta y sus movimientos.
- * `onChange(ruta, método, datos)` guarda en la API y recarga; `onOpen(área, cuenta)` abre los gastos o ingresos de una cuenta.
+ * `custom` son las categorías de gasto propias. `onChange(ruta, método, datos)` guarda en la API y recarga; `onOpen(área, cuenta)` abre los gastos o ingresos de una cuenta,
+ * `onMovement(movimiento)`, uno de ellos en su sección, y `onCharge(cobro)`, lo que incluye el cobro de una tarjeta.
  */
-export function AccountsApp({user, accounts, onArea, onOpen, onChange, onReload, onLogout, onSignedOut}) {
+export function AccountsApp({user, accounts, custom, onArea, onOpen, onMovement, onCharge, onChange, onReload, onLogout, onSignedOut}) {
   const [page, setPage] = useState(SUMMARY)
   // Ventana abierta: {account}, {card}, {balance} o {transfer}, con lo que se edita.
   const [dialog, setDialog] = useState(null)
@@ -49,10 +52,10 @@ export function AccountsApp({user, accounts, onArea, onOpen, onChange, onReload,
   return (
     <Layout area={ACCOUNTS} page={current?.id ?? SUMMARY} onPage={changePage} onAdd={() => setDialog({account: {}})} addLabel="cuenta" {...{pages, onArea, user, onLogout}}>
       {current
-        ? <AccountPage account={current} version={accounts} onSignedOut={onSignedOut} onOpen={area => onOpen(area, current.id)}
+        ? <AccountPage account={current} version={accounts} onMovement={onMovement} onCharge={onCharge} onSignedOut={onSignedOut} onOpen={area => onOpen(area, current.id)}
           onEdit={() => setDialog({account: current})} onBalance={() => setDialog({balance: current})} onCard={card => setDialog({card})}
-          accounts={accounts} onTransfer={transfer => setDialog({transfer})}/>
-        : <Summary accounts={accounts} onAdd={() => setDialog({account: {}})} onTransfer={() => setDialog({transfer: newTransfer(accounts)})} onPage={changePage}
+          {...{accounts, custom}} onTransfer={transfer => setDialog({transfer})}/>
+        : <Summary accounts={accounts} onMovement={onMovement} onSignedOut={onSignedOut} onAdd={() => setDialog({account: {}})} onTransfer={() => setDialog({transfer: newTransfer(accounts)})} onPage={changePage}
           onEdit={account => setDialog({account})} onBalance={balance => setDialog({balance})} onCard={card => setDialog({card})}/>}
       {dialog?.account && <AccountDialog account={dialog.account} accounts={accounts} onChange={onChange} onClose={close}/>}
       {dialog?.balance && <BalanceDialog account={dialog.balance} onChange={onChange} onClose={close}/>}
@@ -62,7 +65,7 @@ export function AccountsApp({user, accounts, onArea, onOpen, onChange, onReload,
   )
 }
 
-function Summary({accounts, onAdd, onTransfer, onPage, onEdit, onBalance, onCard}) {
+function Summary({accounts, onMovement, onSignedOut, onAdd, onTransfer, onPage, onEdit, onBalance, onCard}) {
   const {total, digital, cash} = moneyByKind(accounts)
   return <>
     <header className="flex justify-between items-center gap-3">
@@ -74,6 +77,7 @@ function Summary({accounts, onAdd, onTransfer, onPage, onEdit, onBalance, onCard
       <StatCard label="En cuentas" Icon={Landmark} color={accountKinds[BANK].color} value={amount(digital.cents)} note={countNote(digital)}/>
       <StatCard label="En efectivo" Icon={Banknote} color={accountKinds[CASH].color} value={amount(cash.cents)} note={countNote(cash)}/>
     </div>
+    {accounts.length > 0 && <LatestMovements accounts={accounts} version={accounts} onMovement={onMovement} onSignedOut={onSignedOut}/>}
     {total.count > 0 && <button className="btn self-start" onClick={onTransfer}><ArrowLeftRight/>Pasar dinero entre cuentas</button>}
     {total.pending > 0 && <p className="muted">La app no puede saber cuánto tienes: no están todos tus movimientos desde el principio. Pulsa «Poner saldo» en cada cuenta y desde ahí se actualizará solo.</p>}
     <div className="grid md:grid-cols-2 2xl:grid-cols-3 gap-5">
@@ -83,8 +87,9 @@ function Summary({accounts, onAdd, onTransfer, onPage, onEdit, onBalance, onCard
   </>
 }
 
-function AccountPage({account, accounts, version, onEdit, onBalance, onTransfer, onCard, onOpen, onSignedOut}) {
+function AccountPage({account, accounts, custom, version, onEdit, onBalance, onTransfer, onCard, onOpen, onMovement, onCharge, onSignedOut}) {
   const withBalance = hasBalance(account)
+  const unpaid = unpaidCents(account)
   return <>
     <header><PageTitle note={accountKinds[account.kind].label} title={entityLabel(account)} editLabel="Editar cuenta" onEdit={onEdit}/></header>
     <div className="flex flex-wrap gap-2">
@@ -95,12 +100,13 @@ function AccountPage({account, accounts, version, onEdit, onBalance, onTransfer,
     </div>
     <div className="summary xl:grid-cols-3!">
       {withBalance && <>
-        <HeroCard label="Saldo" value={amount(account.balanceCents)} note={account.balanceCents === null ? 'Di cuánto hay y se actualizará solo' : 'Se actualiza con cada movimiento'} className="max-xl:col-span-2"/>
-        <StatCard label="Ha entrado" Icon={ArrowDownLeft} color={INCOME_COLOR} value={money(account.inCents)} note={flowNote(account.incomes, 'ingreso', 'ingresos', account.transfersIn)}/>
+        <HeroCard label="Saldo" value={amount(account.balanceCents)} note={account.balanceCents === null ? 'Di cuánto hay y se actualizará solo' : unpaid ? `Faltan por cobrar ${spent(unpaid)} de tarjeta` : 'Se actualiza con cada movimiento'} className="max-xl:col-span-2"/>
+        <StatCard label="Ha entrado" Icon={ArrowDownLeft} color={INCOME_COLOR} value={signed(account.inCents)} note={flowNote(account.incomes, 'ingreso', 'ingresos', account.transfersIn)}/>
       </>}
-      <StatCard label="Ha salido" Icon={ArrowUpRight} color={EXPENSE_COLOR} value={money(account.outCents)} note={flowNote(account.expenses, 'gasto', 'gastos', account.transfersOut)}/>
+      <StatCard label="Ha salido" Icon={ArrowUpRight} color={EXPENSE_COLOR} value={spent(account.outCents)} note={flowNote(account.expenses, 'gasto', 'gastos', account.transfersOut)}/>
     </div>
+    <LatestMovements accounts={accounts} account={account.id} version={version} onMovement={onMovement} onSignedOut={onSignedOut}/>
     {(account.kind === BANK || account.cards.length > 0) && <section className="panel p-5 sm:p-6"><h2 className="mb-3">Tarjetas asociadas</h2><CardList account={account} onEdit={onCard}/></section>}
-    <MovementTable key={account.id} {...{account, accounts, version, onTransfer, onSignedOut}}/>
+    <MovementTable key={account.id} {...{account, accounts, custom, version, onMovement, onCharge, onTransfer, onSignedOut}}/>
   </>
 }

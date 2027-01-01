@@ -1,5 +1,6 @@
 import React from 'react'
-import {MAX_AMOUNT, MoneyInput} from './MoneyInput.jsx'
+import {MAX_AMOUNT} from './amounts.js'
+import {MoneyInput} from './MoneyInput.jsx'
 
 /** Importe de un movimiento en euros, siempre mayor que cero. */
 export function AmountField({form, label, value, onChange}) {

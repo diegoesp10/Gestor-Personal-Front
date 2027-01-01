@@ -18,7 +18,7 @@ export function fuelStats(rows) {
   }
 }
 
-/** Gasto por estación, de mayor a menor. Las que no entran en `limit` se juntan en una última fila. */
+/** Gasto por estación, de mayor a menor. Las que no entran en `limit` se juntan en una última fila, con `rest`. */
 export function stationTotals(rows, limit = 6) {
   const byStation = Map.groupBy(rows.filter(e => e.refuel), e => e.refuel.station)
   const stations = [...byStation]
@@ -29,5 +29,5 @@ export function stationTotals(rows, limit = 6) {
   if (stations.length <= limit + 1) return stations
   const rest = stations.slice(limit)
   const sum = key => rest.reduce((n, s) => n + s[key], 0)
-  return [...stations.slice(0, limit), {name: `Otras ${rest.length} estaciones`, count: sum('count'), paid: sum('paid')}]
+  return [...stations.slice(0, limit), {name: `Otras ${rest.length} estaciones`, rest: true, count: sum('count'), paid: sum('paid')}]
 }

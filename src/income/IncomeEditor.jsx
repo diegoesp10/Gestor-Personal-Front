@@ -4,12 +4,12 @@ import {AmountField} from '../components/AmountField.jsx'
 import {EditorActions} from '../components/EditorActions.jsx'
 import {Select} from '../components/Select.jsx'
 import {centsToInput, parseCents} from '../finance.js'
-import {kindGroups} from './kinds.js'
+import {kindGroups, NEW_KIND} from './kinds.js'
 
 export const NEW_INCOME_FIELD = 'nuevo-ingreso'
 
-/** Fila editable de un ingreso. Sin `entry.id` es la fila para añadir: al guardar se vacía y conserva fecha y tipo. `custom` son los tipos propios y `accountFor` dice en qué cuenta suele entrar un tipo. */
-export function IncomeEditor({entry, custom, accounts, accountFor, onSave, onCancel}) {
+/** Fila editable de un ingreso. Sin `entry.id` es la fila para añadir: al guardar se vacía y conserva fecha y tipo. `custom` son los tipos propios, `onNewKind(alElegir)` crea otro y `accountFor` dice en qué cuenta suele entrar un tipo. */
+export function IncomeEditor({entry, custom, accounts, accountFor, onNewKind, onSave, onCancel}) {
   const isNew = !entry.id
   const form = useId()
   const titleRef = useRef(null)
@@ -72,7 +72,7 @@ export function IncomeEditor({entry, custom, accounts, accountFor, onSave, onCan
           value={date} onChange={e => setDate(e.target.value)}/>
       </td>
       <td className="area-category">
-        <Select label="Tipo de ingreso" value={kind} onChange={changeKind} groups={kindGroups(custom)} className="w-full"/>
+        <Select label="Tipo de ingreso" value={kind} onChange={next => next === NEW_KIND ? onNewKind(changeKind) : changeKind(next)} groups={kindGroups(custom)} className="w-full"/>
         <Select label="Cuenta en la que entra" value={String(accountId)} onChange={id => setAccountId(Number(id))} groups={accountGroups(incomeAccounts(accounts))} className="w-full mt-2"/>
       </td>
       <td className="area-amount"><AmountField form={form} label="Importe neto en euros" value={amount} onChange={setAmount}/></td>

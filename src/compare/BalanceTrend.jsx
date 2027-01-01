@@ -1,8 +1,8 @@
 import React, {useState} from 'react'
 import {BarChart} from '../components/BarChart.jsx'
 import {Legend} from '../components/Legend.jsx'
-import {money} from '../finance.js'
-import {balanceColor, EXPENSE_COLOR, INCOME_COLOR, signed} from './format.js'
+import {signed, spent} from '../finance.js'
+import {balanceColor, EXPENSE_COLOR, INCOME_COLOR} from './format.js'
 
 const colors = [INCOME_COLOR, EXPENSE_COLOR]
 
@@ -21,11 +21,11 @@ export function BalanceTrend({title, periods, total, unit, year, selected = null
   return (
     <section className="panel p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2"><h2>{title}</h2><span className="chip">{focus?.label ?? total.label}</span></div>
-      <Legend items={[{label: 'Ingresos', color: INCOME_COLOR, cents: income}, {label: 'Gastos', color: EXPENSE_COLOR, cents: expense}]}/>
+      <Legend format={signed} items={[{label: 'Ingresos', color: INCOME_COLOR, cents: income}, {label: 'Gastos', color: EXPENSE_COLOR, cents: -expense}]}/>
       <BarChart {...chart} bars={periods.map(p => ({...p, values: [p.income, p.expense]}))}
-        describe={p => `${p.label}, ingresos ${money(p.income)}, gastos ${money(p.expense)}`} colorOf={(i, key) => colors[i] + faded(key)}/>
+        describe={p => `${p.label}, ingresos ${signed(p.income)}, gastos ${spent(p.expense)}`} colorOf={(i, key) => colors[i] + faded(key)}/>
       <div className="border-t border-line pt-4">
-        <Legend items={[{label: 'Balance', color: balanceColor(balance), cents: balance, format: signed}]}/>
+        <Legend format={signed} items={[{label: 'Balance', color: balanceColor(balance), cents: balance}]}/>
         <BarChart {...chart} bars={periods.map(p => ({...p, values: [p.balance]}))}
           describe={p => `${p.label}, balance ${signed(p.balance)}`} colorOf={(_, key) => balanceColor(balances.get(key)) + faded(key)}/>
       </div>

@@ -1,5 +1,5 @@
 import {createContext, useContext} from 'react'
 
-/** Menús creados por el usuario y `change(url, method, body)`, que los guarda y recarga los datos. */
-export const MenusContext = createContext({menus: [], change: async () => {}})
+/** Menús y tipos de ingreso creados por el usuario, y `change(url, method, body)`, que los guarda y recarga los datos. */
+export const MenusContext = createContext({menus: [], types: [], change: async () => {}})
 export const useMenus = () => useContext(MenusContext)

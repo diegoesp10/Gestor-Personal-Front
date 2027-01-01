@@ -1,6 +1,6 @@
 import React from 'react'
-import {months as names} from '../finance.js'
-import {balanceColor, signed} from './format.js'
+import {months as names, signed} from '../finance.js'
+import {balanceColor} from './format.js'
 
 const pad = n => String(n).padStart(2, '0')
 const euros = cents => Math.round(cents / 100).toLocaleString('es-ES', {signDisplay: 'exceptZero'})

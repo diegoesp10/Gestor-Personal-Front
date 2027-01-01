@@ -6,19 +6,20 @@ const EMPTY = {items: [], page: 0, pages: 1, count: 0, cents: 0}
 
 /**
  * Página de una búsqueda del servidor. Cambiar `criteria` vuelve a la primera y cancela la petición anterior.
- * `version` cambia cuando se recargan los datos. `saved` es el último movimiento guardado, {id}: salta a su página.
+ * `version` cambia cuando se recargan los datos. `focus` es el movimiento guardado o abierto, {id}: salta a su página.
+ * Devuelve en `focused` ese mismo objeto mientras se ve la página en la que está.
  */
-export function useSearch(path, criteria, {version, saved, onSignedOut}) {
+export function useSearch(path, criteria, {version, focus, onSignedOut}) {
   const key = `${path}?${searchParams(criteria)}`
   const [cursor, setCursor] = useState({key, page: 0})
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const loaded = useRef({})
-  const revealed = useRef(null)
+  const located = useRef(null)
   const page = cursor.key === key ? cursor.page : 0
 
   useEffect(() => {
-    const around = saved && saved !== revealed.current ? saved.id : null
+    const around = focus?.id && focus !== located.current ? focus.id : null
     const last = loaded.current
     if (!around && last.key === key && last.page === page && last.version === version) return
     const controller = new AbortController()
@@ -26,10 +27,10 @@ export function useSearch(path, criteria, {version, saved, onSignedOut}) {
       try {
         const found = await api(`${key}&page=${page}${around ? '&around=' + around : ''}`, 'GET', undefined, controller.signal)
         if (controller.signal.aborted) return
-        if (around) revealed.current = saved
+        if (around) located.current = focus
         loaded.current = {key, page: found.page, version}
         setCursor({key, page: found.page})
-        setResult(found)
+        setResult({...found, focused: around && found.items.some(item => item.id === around) ? focus : null})
         setError('')
       } catch (e) {
         if (controller.signal.aborted) return
@@ -39,7 +40,7 @@ export function useSearch(path, criteria, {version, saved, onSignedOut}) {
     }
     load()
     return () => controller.abort()
-  }, [key, page, version, saved])
+  }, [key, page, version, focus])
 
   return {...(result ?? EMPTY), ready: !!result, page, error, goTo: next => setCursor({key, page: next})}
 }

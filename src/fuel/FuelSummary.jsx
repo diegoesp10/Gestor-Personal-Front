@@ -1,7 +1,7 @@
 import React from 'react'
 import {Coins, Fuel, PiggyBank, Receipt} from 'lucide-react'
 import {StatCard} from '../components/StatCard.jsx'
-import {money} from '../finance.js'
+import {money, spent} from '../finance.js'
 import {fuelStats} from './fuel.js'
 import {series} from './SavingsChart.jsx'
 import {SKY, VIOLET} from '../theme.js'
@@ -16,7 +16,7 @@ export function FuelSummary({rows}) {
     {label: 'Ahorrado', Icon: PiggyBank, color: saved.color, value: money(stats.saved), note: `${percent(stats.discount)} de descuento`},
     {label: 'Saldo generado', Icon: Coins, color: earned.color, value: money(stats.earned), note: 'Para otros repostajes'},
     {label: 'Repostajes', Icon: Fuel, color: VIOLET, value: stats.count, note: 'Con Waylet'},
-    {label: 'Media', Icon: Receipt, color: SKY, value: money(stats.average), note: 'Por repostaje'},
+    {label: 'Media', Icon: Receipt, color: SKY, value: spent(stats.average), note: 'Por repostaje'},
   ]
   return tiles.map(tile => <StatCard key={tile.label} {...tile}/>)
 }

@@ -21,6 +21,7 @@ test('estaciones de mayor a menor, con el resto agrupado', () => {
   assert.deepEqual(stationTotals(rows), [{name: 'Norte', count: 2, paid: 7000}, {name: 'Sur', count: 1, paid: 3000}])
   const many = [5, 4, 3, 2, 1].map(n => refuel(n * 100, 0, 0, 'E' + n))
   assert.deepEqual(stationTotals(many, 2).map(s => [s.name, s.paid]), [['E5', 500], ['E4', 400], ['Otras 3 estaciones', 600]])
+  assert.deepEqual(stationTotals(many, 2).map(s => !!s.rest), [false, false, true])
   assert.equal(stationTotals(many, 4).length, 5)
 })
 test('la sección Gasolina solo lleva gasolina', () => {

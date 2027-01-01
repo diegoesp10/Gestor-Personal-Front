@@ -5,6 +5,9 @@ const MAX_PAGE_SIZE = 200
 
 export const terms = query => query.split(/\s+/).filter(t => t && t !== '#')
 
+/** Texto que busca un concepto por su nombre: una almohadilla en él no es un hashtag. */
+export const conceptQuery = title => terms(title).map(t => t.replace(/^#+/, '')).filter(Boolean).join(' ')
+
 /** Hashtag de un tipo: sin mayúsculas y con guiones en lugar de espacios. */
 export const tagOf = option => '#' + (option.tag ?? option.label).toLocaleLowerCase('es').replace(/\s+/g, '-')
 

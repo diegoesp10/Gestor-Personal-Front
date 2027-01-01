@@ -5,11 +5,13 @@
 
 (app) {
     encode gzip zstd
+    # Cloudflare añade a la página un script propio que cambia en cada visita. Lee el nonce de esta
+    # cabecera y se lo pone, así que el navegador lo acepta sin permitir cualquier script en línea.
     header {
         X-Content-Type-Options nosniff
         Referrer-Policy no-referrer
         X-Frame-Options DENY
-        Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+        Content-Security-Policy "default-src 'self'; script-src 'self' 'nonce-{http.request.uuid}'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
     }
     # Los usuarios solo se crean desde este equipo: nunca por el dominio ni a través de Cloudflare.
     @alta_externa expression `path('/crearusuario*', '/api/signup*') && (!host('localhost', '127.0.0.1') || {http.request.header.Cf-Connecting-Ip} != "")`
@@ -23,6 +25,9 @@
         }
         handle {
             root * /srv
+            # La página no se guarda: su nonce solo vale para esa visita.
+            @pagina not path /assets/*
+            header @pagina Cache-Control no-store
             # Rutas de la aplicación, como /crearusuario.
             try_files {path} /index.html
             file_server

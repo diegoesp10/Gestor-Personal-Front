@@ -1,14 +1,14 @@
 import React from 'react'
 import {Pencil} from 'lucide-react'
-import {formatDate, money} from '../finance.js'
+import {formatDate, signed} from '../finance.js'
 import {useMenus} from '../menus/MenusContext.js'
 import {kindOf} from './kinds.js'
 
-export function IncomeRow({income, account, highlighted, onEdit}) {
-  const {Icon, color, label} = kindOf(income, useMenus().menus)
+export function IncomeRow({income, account, mark, onEdit}) {
+  const {Icon, color, label} = kindOf(income, useMenus().types)
   const date = formatDate(income.date)
   return (
-    <tr onClick={onEdit} className={'expense-row ' + (highlighted ? 'is-saved' : '')}>
+    <tr onClick={onEdit} className={'expense-row ' + mark}>
       <td>
         <div className="flex gap-3 items-center">
           <span className="symbol" style={{'--tone': color}}><Icon/></span>
@@ -21,7 +21,7 @@ export function IncomeRow({income, account, highlighted, onEdit}) {
       </td>
       <td className="max-md:hidden tabular-nums">{date}</td>
       <td className="max-md:hidden"><span className="chip inline-block max-w-full break-words">{label}</span>{account && <p className="muted mt-1 break-words">{account}</p>}</td>
-      <td className="text-right whitespace-nowrap font-semibold tabular-nums">{money(income.cents)}</td>
+      <td className="text-right whitespace-nowrap font-semibold tabular-nums text-positive">{signed(income.cents)}</td>
       <td className="max-md:hidden text-right"><Pencil className="inline text-faint"/></td>
     </tr>
   )

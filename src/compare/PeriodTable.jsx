@@ -1,7 +1,7 @@
 import React from 'react'
-import {money} from '../finance.js'
+import {signed, spent} from '../finance.js'
 import {savingRate} from './compare.js'
-import {balanceColor, balanceText, EXPENSE_COLOR, INCOME_COLOR, inProgress, percent, signed} from './format.js'
+import {balanceColor, balanceText, EXPENSE_COLOR, INCOME_COLOR, inProgress, percent} from './format.js'
 
 const Bar = ({cents, max, color}) => <div className="h-1.5 rounded-full" style={{width: cents / max * 100 + '%', background: color}}/>
 
@@ -9,8 +9,8 @@ const Bar = ({cents, max, color}) => <div className="h-1.5 rounded-full" style={
 export function PeriodTable({title, periods, total, selected, onSelect}) {
   const max = Math.max(1, ...periods.flatMap(p => [p.income, p.expense]))
   const cells = p => <>
-    <td className="text-right tabular-nums whitespace-nowrap">{money(p.income)}</td>
-    <td className="text-right tabular-nums whitespace-nowrap">{money(p.expense)}</td>
+    <td className="text-right tabular-nums whitespace-nowrap">{signed(p.income)}</td>
+    <td className="text-right tabular-nums whitespace-nowrap">{spent(p.expense)}</td>
     <td className={'text-right tabular-nums whitespace-nowrap font-semibold ' + balanceText(p.balance)}>{signed(p.balance)}</td>
     <td className="max-sm:hidden text-right tabular-nums whitespace-nowrap">{percent(savingRate(p))}</td>
   </>

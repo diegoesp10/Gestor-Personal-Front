@@ -1,5 +1,6 @@
-import {ArrowLeftRight, BriefcaseBusiness, Coins, HandCoins, LifeBuoy, Volleyball} from 'lucide-react'
-import {customOption, customOptionsOf, INCOME_AREA, menusOf} from '../menus/menus.js'
+import {ArrowLeftRight, BriefcaseBusiness, Coins, HandCoins, LifeBuoy, Plus, Volleyball} from 'lucide-react'
+import {cleanName, customName} from '../custom.js'
+import {iconOf} from '../menus/menus.js'
 import {typeSeries} from '../series.js'
 import {GOLD, ORANGE, PINK, SKY, TEAL, VIOLET} from '../theme.js'
 
@@ -19,15 +20,24 @@ export const kinds = [
   {value: TRANSFER, label: 'Transferencia', Icon: ArrowLeftRight, color: PINK},
   {value: OTHER, label: 'Otros', Icon: Coins, color: GOLD},
 ]
+/** Tipos de serie que pueden tener menú propio, con la clave de su icono: los demás ya tienen su sección. */
+export const menuKinds = kinds.filter(k => [PAYROLL, SEVERANCE].includes(k.value)).map(k => ({...k, icon: 'briefcase'}))
 const other = kinds.at(-1)
 const customStyle = {Icon: other.Icon, color: other.color}
-const incomeMenus = menus => menusOf(menus, INCOME_AREA)
+/** Valor de la opción que crea un tipo desde un desplegable. */
+export const NEW_KIND = 'nuevo-tipo'
 
-export const kindOf = (income, menus = []) => kinds.find(k => k.value === income.kind) ?? customOption(income.kind, incomeMenus(menus), customStyle)
-/** Tipos propios: los de los menús creados y los que ya tienen ingresos. */
-export const customKinds = (data, menus = []) => customOptionsOf(data.map(i => i.kind), incomeMenus(menus), customStyle)
-export const kindGroups = custom => [{options: kinds}, ...(custom.length ? [{label: 'Mis tipos', options: custom}] : [])]
+/** Los tipos creados por el usuario, como opciones. */
+export const ownKinds = types => types.map(t => ({...customStyle, value: t.kind, label: t.name, Icon: iconOf(t), icon: t.icon}))
+export const kindOf = ({kind}, types = []) => [...kinds, ...ownKinds(types)].find(k => k.value === kind) ?? {...customStyle, value: kind, label: customName(kind)}
+/** Opciones para elegir el tipo de un ingreso, con la de crear otro. */
+export const kindGroups = custom => [{options: kinds}, {label: 'Mis tipos', options: [...custom, {value: NEW_KIND, label: 'Nuevo tipo', Icon: Plus, color: VIOLET}]}]
+
+// Como en la API: sin distinguir mayúsculas ni tildes, aunque la ñ sí es otra letra.
+const sameKind = (a, b) => a.localeCompare(b, 'es', {sensitivity: 'base'}) === 0
+/** El tipo que ya se llama así, de serie o propio. */
+export const kindNamed = (name, types) => [...kinds, ...ownKinds(types)].find(k => sameKind(k.label, cleanName(name)))
 
 /** Series de una gráfica: los tipos que hay, con los propios reunidos en Otros. */
-export const kindSeries = (rows, menus = []) =>
-  typeSeries(rows, {types: kinds, other: OTHER, typeOf: i => i.kind, labelOf: kind => kindOf({kind}, menus).label})
+export const kindSeries = (rows, types = []) =>
+  typeSeries(rows, {types: kinds, other: OTHER, typeOf: i => i.kind, labelOf: kind => kindOf({kind}, types).label})

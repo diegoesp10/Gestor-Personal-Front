@@ -1,4 +1,5 @@
 import {CreditCard} from 'lucide-react'
+import {isCredit} from './cards.js'
 import {apart, entityLabel, home, paidWith} from '../finance.js'
 import {accountKinds, BANK} from './accounts.js'
 import {GOLD, ORANGE, PINK, SKY, TEAL, VIOLET} from '../theme.js'
@@ -18,7 +19,7 @@ export function methodCriteria(value) {
 
 /** Todo con lo que se puede pagar: las tarjetas, cada una con su cuenta, y las cuentas. */
 export const methodsOf = accounts => [
-  ...accounts.flatMap(a => a.cards).map(c => ({accountId: c.accountId, cardId: c.id, kind: CARDS, Icon: CreditCard, label: entityLabel(c)})),
+  ...accounts.flatMap(a => a.cards).map(c => ({accountId: c.accountId, cardId: c.id, kind: CARDS, isCredit: isCredit(c), Icon: CreditCard, label: entityLabel(c)})),
   ...accounts.map(a => ({accountId: a.id, cardId: null, kind: a.kind, Icon: accountKinds[a.kind].Icon, label: entityLabel(a)})),
 ].map((method, i) => ({...method, value: methodValue(method), color: colors[i % colors.length]}))
 

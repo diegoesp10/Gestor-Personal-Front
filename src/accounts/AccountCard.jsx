@@ -1,6 +1,6 @@
 import React from 'react'
 import {ChevronRight, Pencil} from 'lucide-react'
-import {entityLabel, money} from '../finance.js'
+import {entityLabel, money, signed, spent} from '../finance.js'
 import {accountKinds, hasBalance} from './accounts.js'
 import {CardList} from './CardList.jsx'
 
@@ -21,8 +21,8 @@ export function AccountCard({account, onOpen, onEdit, onBalance, onCard}) {
           <button className="text-[13px] font-semibold text-accent-deep px-2 py-1" onClick={onBalance}>Ajustar</button>
         </div>)}
       <dl className="grid gap-1.5 text-[13px]">
-        {hasBalance(account) && <div className="flex justify-between gap-3"><dt className="muted">Ha entrado</dt><dd className="tabular-nums">{money(account.inCents)}</dd></div>}
-        <div className="flex justify-between gap-3"><dt className="muted">Ha salido</dt><dd className="tabular-nums">{money(account.outCents)}</dd></div>
+        {hasBalance(account) && <div className="flex justify-between gap-3"><dt className="muted">Ha entrado</dt><dd className="tabular-nums">{signed(account.inCents)}</dd></div>}
+        <div className="flex justify-between gap-3"><dt className="muted">Ha salido</dt><dd className="tabular-nums">{spent(account.outCents)}</dd></div>
       </dl>
       <CardList account={account} onEdit={onCard}/>
       <button className="btn mt-auto" onClick={onOpen}>Ver movimientos<ChevronRight/></button>

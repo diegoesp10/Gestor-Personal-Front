@@ -25,7 +25,7 @@ export function SavingsChart({rows, year, m, unit, selected, onSelect}) {
   return (
     <section className="panel p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2"><h2>Ahorro con Waylet</h2><span className="chip">{focus?.label ?? periodLabel(year, m)}</span></div>
-      <Legend items={series.map((s, i) => ({...s, cents: values[i]}))}/>
+      <Legend format={money} items={series.map((s, i) => ({...s, cents: values[i]}))}/>
       <BarChart {...{bars, unit, year, m, selected, onSelect}} onHover={setHover}
         describe={bar => [bar.label, ...series.map((s, i) => `${s.label} ${money(bar.values[i])}`)].join(', ')}
         colorOf={(i, key) => series[i].color + (focus && focus.key !== key ? '55' : '')}/>

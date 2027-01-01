@@ -6,13 +6,13 @@ import {api, isSignedOut} from '../api.js'
 import {categoryOptions} from '../categories.js'
 import {LedgerTitle} from '../components/LedgerTitle.jsx'
 import {Pager} from '../components/Pager.jsx'
-import {Select} from '../components/Select.jsx'
-import {ALL, filterCriteria, filterGroups, sectionCriteria, sharedOption} from '../filters.js'
-import {exportRows, money} from '../finance.js'
+import {filterCriteria, filterFields, sectionCriteria, sharedOption} from '../filters.js'
+import {exportRows, spent} from '../finance.js'
 import {DAY, groupKey, groupLabel, MONTH, NONE, YEAR} from '../grouping.js'
 import {BY_AMOUNT, BY_DATE, BY_TITLE, BY_TYPE, searchAll} from '../search/search.js'
 import {SearchTools} from '../search/SearchTools.jsx'
 import {SortHeader} from '../search/SortHeader.jsx'
+import {LEDGER, markOf, useFocus} from '../search/useFocus.js'
 import {useSearch} from '../search/useSearch.js'
 import {useTableSearch} from '../search/useTableSearch.js'
 import {ExpenseEditor, NEW_EXPENSE_FIELD} from './ExpenseEditor.jsx'
@@ -26,10 +26,11 @@ const groupBy = {[DAY]: 'Day', [MONTH]: 'Month', [YEAR]: 'Year'}
 
 /**
  * Tabla de gastos, suelta o agrupada por día, mes o año. Filtra, ordena y pagina el servidor: aquí solo llega lo que se ve.
- * Con `accountId` solo salen los gastos de esa cuenta.
- * `draft` son los valores iniciales de la fila nueva, que solo se ve con `adding`; `saved` el último gasto guardado, {id, date}, y `version` cambia al recargar los datos.
+ * Con `accountId` solo salen los gastos de esa cuenta. `filters` es lo elegido en los filtros, que también se cambia desde las gráficas, con `onFilters`.
+ * `draft` son los valores iniciales de la fila nueva, que solo se ve con `adding`; `focus` lo que se acaba de guardar o de abrir desde otra parte,
+ * como lo espera `useFocus`, y `version` cambia al recargar los datos.
  */
-export function Ledger({section, accountId, year, month, methods, grouping, filter, onFilter, draft, adding, onAdding, saved, version, custom, onSave, onSignedOut}) {
+export function Ledger({section, accountId, year, month, methods, grouping, filters, onFilters, draft, adding, onAdding, focus, version, custom, onSave, onSignedOut}) {
   const search = useTableSearch({year, month})
   const {pageSize} = search
   const [editing, setEditing] = useState(null)
@@ -37,20 +38,22 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
   const [notice, setNotice] = useState('')
 
   const grouped = grouping !== NONE
-  const criteria = {...search.criteria, accountId, ...sectionCriteria(section), ...filterCriteria(filter)}
-  const source = {version, saved, onSignedOut}
-  const {items, page, pages, count, cents, ready, error, goTo} = useSearch(
+  const criteria = {...search.criteria, accountId, ...sectionCriteria(section), ...filterCriteria(filters)}
+  const source = {version, focus, onSignedOut}
+  const {items, page, pages, count, cents, ready, focused, error, goTo} = useSearch(
     grouped ? SEARCH + '/groups' : SEARCH,
     grouped ? {...criteria, by: groupBy[grouping], pageSize} : {...criteria, pageSize},
     source)
+  useFocus({focus, focused, search})
   const methodLabels = new Map(methods.map(method => [method.value, method.label]))
   const options = [...categoryOptions, ...custom, sharedOption]
   const sorting = {sort: search.sort, onSort: search.sortBy}
 
-  // Al guardar, abre el grupo donde ha quedado el gasto.
+  // Al guardar o abrir un gasto, abre el grupo en el que está.
   useEffect(() => {
-    if (saved && grouped) setOpened(previous => new Set(previous).add(groupKey(saved, grouping)))
-  }, [saved, grouping])
+    if (focus?.id && grouped) setOpened(previous => new Set(previous).add(groupKey(focus, grouping)))
+  }, [focus, grouping])
+  useEffect(() => { if (focus) setEditing(null) }, [focus])
 
   function changePage(next) {
     setEditing(null)
@@ -67,7 +70,7 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
   async function save(id, body, receipts) {
     await onSave(id, body, receipts)
     setEditing(null)
-    search.clear()
+    search.reset()
   }
 
   async function download() {
@@ -80,9 +83,9 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
     }
   }
 
-  const expenseRow = e => e.id === editing
+  const expenseRow = (e, focused) => e.id === editing
     ? <ExpenseEditor key={e.id} entry={e} methods={methods} custom={custom} onSave={save} onCancel={() => setEditing(null)}/>
-    : <ExpenseRow key={e.id} expense={e} methodLabels={methodLabels} highlighted={e.id === saved?.id} onEdit={() => setEditing(e.id)}/>
+    : <ExpenseRow key={e.id} expense={e} methodLabels={methodLabels} mark={markOf(e.id, focused)} onEdit={() => setEditing(e.id)}/>
 
   const groupRow = g => {
     const open = opened.has(g.key)
@@ -99,11 +102,9 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
   const message = error || notice
 
   return (
-    <section id="ledger" className="panel scroll-mt-5 ledger-panel">
-      <SearchTools {...{search, options}}
+    <section id={LEDGER} className="panel scroll-mt-5 ledger-panel">
+      <SearchTools {...{search, options, count}} fields={filterFields({section, methods: inAccount(methods, accountId), custom})} picked={filters} onPick={onFilters}
         title={<LedgerTitle count={count} addLabel="Añadir gasto" field={NEW_EXPENSE_FIELD} adding={adding} onAdd={methods.length > 0 && (() => onAdding(true))}/>}>
-        <Select label="Filtrar movimientos" className="flex-1 min-w-30 sm:w-40 sm:flex-none" value={filter || ALL} groups={filterGroups(inAccount(methods, accountId), custom)}
-          onChange={value => onFilter(value === ALL ? '' : value)}/>
         <button className="btn" title="Exportar CSV" aria-label="Exportar CSV" disabled={!count} onClick={download}><Download/><span className="hidden 2xl:inline">CSV</span></button>
       </SearchTools>
       {message && <p role="alert" className="text-red-700 px-5 sm:px-6 pb-4">{message}</p>}
@@ -119,13 +120,13 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
         <tbody>
           {adding && methods.length > 0
             && <ExpenseEditor key={Object.values(draft).join()} entry={draft} methods={methods} accountId={accountId} custom={custom} onSave={save} onCancel={() => onAdding(false)}/>}
-          {visible.map(grouped ? groupRow : expenseRow)}
+          {visible.map(item => grouped ? groupRow(item) : expenseRow(item, focused))}
         </tbody>
       </table>
       {!methods.length && <p className="p-8 text-center muted">Para añadir gastos, crea antes una cuenta en Cuentas.</p>}
       {methods.length > 0 && !error && !count && <p className="p-8 text-center muted">{ready ? 'No hay movimientos con estos filtros.' : 'Cargando movimientos…'}</p>}
       <div className="flex flex-wrap justify-between items-center gap-2 px-5 py-4 border-t border-line">
-        <p className="muted">Suma filtrada <b className="text-ink">{money(cents)}</b></p>
+        <p className="muted">Suma filtrada <b className="text-ink">{spent(cents)}</b></p>
         <Pager {...{page, pages}} onChange={changePage} size={pageSize} onSize={search.setPageSize}/>
       </div>
     </section>

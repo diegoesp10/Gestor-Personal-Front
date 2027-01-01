@@ -1,4 +1,4 @@
-import {isCustom} from './custom.js'
+import {isTypeSection} from './custom.js'
 
 export const months='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ')
 export const CARD='Tarjeta'
@@ -8,11 +8,16 @@ export const RENT='Alquiler'
 export const home=[RENT,'Energía','Agua','Internet']
 export const others=[FUEL,'Ropa','Ocio','Transporte','Salud','Otros']
 export const cats=[CARD,...home,FOOD,...others]
-export const groups=['Resto de tarjeta','Hogar','Comida','Otros gastos']
+export const groups=['Resto de tarjeta','Hogar','Comida','Resto de gastos']
 /** La gasolina se lleva aparte: solo cuenta en su sección, nunca en los totales de gastos. */
 export const apart=e=>e.category===FUEL
 export const group=e=>e.category===CARD?0:home.includes(e.category)?1:e.category===FOOD?2:3
-export const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'})
+// Sumar cero evita un «−0,00 €».
+export const money=n=>(n/100+0).toLocaleString('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'}).replace('-','−')
+/** Importe con su signo: + lo que entra y − lo que sale. */
+export const signed=cents=>(cents>0?'+':'')+money(cents)
+/** Importe de un gasto, que se guarda en positivo: siempre con −. */
+export const spent=cents=>signed(-cents)
 export const percent=n=>(n*100).toFixed(1).replace('.',',')+' %'
 export const parseCents=text=>Math.round(Number(text.trim().replace(',','.'))*100)
 export const formatCents=cents=>(cents/100).toFixed(2).replace('.',',')
@@ -45,10 +50,10 @@ export function detailCardTotals(expenses){
 }
 export const month=e=>+e.date.slice(5,7)
 // Páginas del menú: las tres primeras muestran todos los gastos menos la gasolina, que solo sale en la última; las demás, un grupo de categorías.
-export const PAYMENTS_PAGE=2,FUEL_PAGE=6
-/** `section` es una de esas páginas o, en un menú propio, la categoría que muestra. */
+export const PAYMENTS_PAGE=2,REST_PAGE=5,FUEL_PAGE=6
+/** `section` es una de esas páginas o, en un menú propio y en las pestañas de Resto de gastos, la categoría que muestra. */
 export function inSection(e,section){
- if(isCustom(section))return e.category===section
+ if(isTypeSection(section))return e.category===section
  if(apart(e)||section===FUEL_PAGE)return apart(e)&&section===FUEL_PAGE
  return section<=PAYMENTS_PAGE||group(e)===section-2
 }

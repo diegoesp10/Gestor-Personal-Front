@@ -5,6 +5,9 @@ export const ACCOUNTS = 'cuentas'
 export const EXPENSES = 'gastos'
 export const INCOMES = 'ingresos'
 export const COMPARE = 'comparador'
+export const TRAINING = 'entrenamientos'
+/** La última área de finanzas que se ha visto: a la que se vuelve desde los entrenamientos. */
+export const FINANCE = 'finanzas'
 
 const areas = [
   {value: ACCOUNTS, label: 'Cuentas', Icon: Wallet},
@@ -13,7 +16,9 @@ const areas = [
   {value: COMPARE, label: 'Comparador', Icon: Scale},
 ]
 
-/** Barra flotante, abajo y centrada, para cambiar de área. En móvil queda justo encima del menú de secciones. */
+export const isFinanceArea = value => areas.some(a => a.value === value)
+
+/** Barra flotante, abajo y centrada, para cambiar de área de finanzas. En móvil queda justo encima del menú de secciones. */
 export function AreaSwitch({area, onChange}) {
   return (
     <div role="group" aria-label="Área" className="area-switch">

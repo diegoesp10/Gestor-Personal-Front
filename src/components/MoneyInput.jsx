@@ -1,9 +1,5 @@
 import React from 'react'
 
-/** Céntimos más altos que admite la API en un saldo y en un movimiento. */
-export const MAX_BALANCE = 99_999_999_999
-export const MAX_AMOUNT = 999_999_999
-
 /**
  * Entrada numérica de euros con céntimos, entre `min` y `max` céntimos. El valor es el texto del campo, vacío si lo escrito no es un número:
  * se rellena con `centsToInput` y se lee con `parseCents`.

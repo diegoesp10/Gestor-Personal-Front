@@ -30,12 +30,12 @@ export function ExpenseEditor({entry, methods, accountId: openAccount, custom, o
   const [method, setMethod] = useState(() => methodValue(entry))
   const [shared, setShared] = useState(entry.shared ?? false)
   const [amount, setAmount] = useState(entry.cents ? centsToInput(entry.cents) : '')
-  // Sin elegir nada, lo pagado con tarjeta forma parte de su total mensual.
+  // Sin elegir nada, lo pagado con crédito forma parte de su total mensual. Con débito no hay total: se cobra al momento.
   const [chosenIncluded, setIncluded] = useState(entry.included)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const {accountId, cardId} = methods.find(m => m.value === method)
-  const canBeIncluded = category !== CARD && !apart({category}) && !!cardId
+  const {accountId, cardId, isCredit} = methods.find(m => m.value === method)
+  const canBeIncluded = category !== CARD && !apart({category}) && !!isCredit
   const included = chosenIncluded ?? true
   const usualMethod = name => defaultMethod(inAccount(methods, openAccount), name)
 
@@ -103,7 +103,7 @@ export function ExpenseEditor({entry, methods, accountId: openAccount, custom, o
           value={date} onChange={e => setDate(e.target.value)}/>
       </td>
       <td className="area-category">
-        <Select label="Categoría" value={category} onChange={changeCategory} groups={groupsWithCustom(custom, true)} className="w-full"/>
+        <Select label="Categoría" value={category} onChange={changeCategory} groups={groupsWithCustom(custom)} className="w-full"/>
         {category === NEW_CATEGORY && <input form={form} className="field mt-2 w-full" aria-label="Nombre de la categoría"
           placeholder="Ej. Peajes" value={customName} maxLength={33} required onChange={e => setCustomName(e.target.value)}/>}
         <Select label="Tarjeta o cuenta" value={method} onChange={setMethod} groups={methodGroups(methods)} className="w-full mt-2"/>

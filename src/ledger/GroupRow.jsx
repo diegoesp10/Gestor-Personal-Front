@@ -1,6 +1,6 @@
 import React from 'react'
 import {ChevronRight} from 'lucide-react'
-import {money} from '../finance.js'
+import {spent} from '../finance.js'
 
 /** Cabecera de un grupo de gastos, {label, count, cents}: al pulsarla se ven sus movimientos. */
 export function GroupRow({group, open, onToggle}) {
@@ -13,7 +13,7 @@ export function GroupRow({group, open, onToggle}) {
         </button>
         <span className="chip ml-2 inline-block align-middle">{count}</span>
       </td>
-      <td className="text-right whitespace-nowrap font-semibold tabular-nums">{money(cents)}</td>
+      <td className="text-right whitespace-nowrap font-semibold tabular-nums">{spent(cents)}</td>
       <td className="max-md:hidden"/>
     </tr>
   )
