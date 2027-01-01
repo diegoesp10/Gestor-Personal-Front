@@ -24,6 +24,15 @@ export const formatCents=cents=>(cents/100).toFixed(2).replace('.',',')
 /** Céntimos como los espera un campo numérico: con punto, aunque el navegador enseñe la coma. */
 export const centsToInput=cents=>(cents/100).toFixed(2)
 export const formatDate=date=>date.split('-').reverse().join('/')
+/** Fecha que cae unos días después de otra, o antes si son negativos. */
+export const addDays=(date,days)=>new Date(Date.parse(date)+days*86_400_000).toISOString().slice(0,10)
+/** «1 de febrero» */
+export const longDate=date=>`${+date.slice(8)} de ${months[+date.slice(5,7)-1].toLowerCase()}`
+/** «del 1 al 31 de enero», «del 21 de enero al 20 de febrero» o «el 1 de enero» */
+export function longRange(from,to){
+ if(from===to)return 'el '+longDate(from)
+ return `del ${from.slice(0,7)===to.slice(0,7)?+from.slice(8):longDate(from)} al ${longDate(to)}`
+}
 /** Del primer al último movimiento, para saber desde cuándo hay datos. Vacío si no hay ninguno. */
 export function dateRange(rows){
  if(!rows.length)return ''
@@ -73,10 +82,4 @@ export function csv(rows,methodOf=()=>''){
   ...rows.map(e=>[formatDate(e.date),e.title,e.description??'',e.category,methodOf(e),e.shared?'Compartido':'Mío',formatCents(e.cents),e.included?'Sí':'No',wallet(e,'savedCents'),wallet(e,'earnedCents')])]
  return '﻿'+lines.map(r=>r.map(cell).join(';')).join('\r\n')
 }
-export function exportRows(rows,year,methodOf){
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([csv(rows,methodOf)],{type:'text/csv;charset=utf-8'}))
- a.download='GestorPersonal-'+(year||'completo')+'.csv'
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
+export const csvFile=(rows,year,methodOf)=>new File([csv(rows,methodOf)],'GestorPersonal-'+(year||'completo')+'.csv',{type:'text/csv'})

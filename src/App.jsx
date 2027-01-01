@@ -3,7 +3,7 @@ import {ArrowLeftRight,ArrowUpRight,CalendarDays,CreditCard,Fuel,House,LayoutDas
 import {AccountFilter} from './accounts/AccountFilter.jsx'
 import {AccountsApp} from './accounts/AccountsApp.jsx'
 import {ALL_ACCOUNTS,inAccount} from './accounts/accounts.js'
-import {chargedPeriod} from './accounts/cards.js'
+import {chargedMonth} from './accounts/cards.js'
 import {defaultMethod,methodsOf,methodValue,paysOnlyApart} from './accounts/methods.js'
 import {api,isSignedOut} from './api.js'
 import {expenseMovement} from './accounts/movements.js'
@@ -36,6 +36,7 @@ import {CATEGORY,matchesFilters,METHOD,totalsBy} from './filters.js'
 import {NO_PICKS} from './search/filters.js'
 import {apart,CARD,dateRange,detailCardTotals,FOOD,FUEL,FUEL_PAGE,group,inSection,month,months,PAYMENTS_PAGE,period,RENT,REST_PAGE,spent,total} from './finance.js'
 import {chartView,DAY,MONTH,NONE,YEAR} from './grouping.js'
+import {useRefresh} from './pwa/useRefresh.js'
 import {TrainingApp} from './training/TrainingApp.jsx'
 import {VIOLET} from './theme.js'
 
@@ -70,6 +71,7 @@ export function App(){
  }
  function signOut(){setData(null);setSignedOut(true);fail('')}
  useEffect(()=>{load()},[])
+ useRefresh(load)
  const custom=customOptions(data??[],menus)
  const ownMenus=useCustomMenus(EXPENSE_AREA,{menus,change,page,taken:takenNames,types:menuTypes,options:custom,onOpen:(next=0)=>changePage(next)})
  if(signedOut)return <Login onAccess={load}/>
@@ -123,11 +125,12 @@ export function App(){
   }
   changeArea(target)
  }
- // Abre los gastos que incluye el cobro de una tarjeta: los que se pagaron con ella el mes anterior.
+ // Abre los gastos que incluye el cobro de una tarjeta: los de su mes o, si el periodo no coincide con uno, los que hay entre sus fechas.
  function openCharge(charge){
-  const [y,n]=chargedPeriod(charge)
-  changeAccount(ALL_ACCOUNTS);setYear(y);setMonth(n);setPage(1);setFilters({[METHOD]:[methodValue(charge)]})
+  const {chargedFrom:from,chargedTo:to}=charge,natural=chargedMonth(charge)
+  changeAccount(ALL_ACCOUNTS);setYear(+to.slice(0,4));setMonth(natural?.month??0);setPage(1);setFilters({[METHOD]:[methodValue(charge)]})
   changeArea(EXPENSES)
+  if(!natural)setFocus({range:{from,to},opened:true})
  }
  // Lleva a un gasto o a un ingreso en su sección, venga de donde venga.
  function openMovement({isIncome,...movement}){

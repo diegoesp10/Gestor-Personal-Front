@@ -12,6 +12,7 @@ import {StatCard} from '../components/StatCard.jsx'
 import {dateRange, signed, spent} from '../finance.js'
 import {MONTH, YEAR} from '../grouping.js'
 import {LatestMovements} from '../latest/LatestMovements.jsx'
+import {useRefresh} from '../pwa/useRefresh.js'
 import {BalanceTrend} from './BalanceTrend.jsx'
 import {accumulatedBalance, hasData, merge, monthlyBalance, sameMonthsLastYear, savingRate, yearlyBalance} from './compare.js'
 import {Delta} from './Delta.jsx'
@@ -52,6 +53,7 @@ export function CompareApp({user, expenses, accounts, account, onAccount, onArea
     }
   }
   useEffect(() => { load() }, [])
+  useRefresh(load)
 
   function changePage(next) {
     setPage(next)

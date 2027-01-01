@@ -22,10 +22,10 @@ export function useTableSearch(period = {}) {
   const between = amounts.min || amounts.max ? settledAmounts : NO_AMOUNTS
   const errors = {range: rangeError(range), amounts: amountError(between)}
 
-  /** Quita la búsqueda y los filtros, o los cambia por otro texto. */
-  function reset(text = '') {
+  /** Quita la búsqueda y los filtros, o los cambia por otro texto y otras fechas. */
+  function reset(text = '', dates = NO_RANGE) {
     setQuery(text)
-    setRange(NO_RANGE)
+    setRange(dates)
     setAmounts(NO_AMOUNTS)
     setPicked(NO_PICKS)
   }

@@ -10,7 +10,7 @@ import {SearchTools} from '../search/SearchTools.jsx'
 import {SortHeader} from '../search/SortHeader.jsx'
 import {useSearch} from '../search/useSearch.js'
 import {useTableSearch} from '../search/useTableSearch.js'
-import {chargedMonth, chargeNote} from './cards.js'
+import {chargedNote, chargeNote} from './cards.js'
 import {movementFields} from './movementFilters.js'
 import {styleOf} from './movements.js'
 import {transferOf, transferTitle} from './transfers.js'
@@ -32,7 +32,7 @@ function MovementRow({movement, cards, accounts, own, onOpen}) {
             <button className="font-semibold break-words text-left" title={isCharge ? 'Ver lo que incluye' : isTransfer ? 'Editar transferencia' : isIncome ? 'Ver en Ingresos' : 'Ver en Gastos'}>{title}</button>
             {movement.description && <p className="muted break-words">{movement.description}</p>}
             <p className="md:hidden muted">{[date, label, card && entityLabel(card)].filter(Boolean).join(' · ')}</p>
-            {isCharge && <p className="muted">Lo gastado en {chargedMonth(movement)}</p>}
+            {isCharge && <p className="muted">{chargedNote(movement)}</p>}
             {note && <p className="muted">{note}</p>}
           </div>
         </div>

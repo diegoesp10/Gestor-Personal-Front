@@ -26,6 +26,7 @@ import {NEW_INCOME_FIELD} from './IncomeEditor.jsx'
 import {IncomeLedger} from './IncomeLedger.jsx'
 import {kindOf, kindSeries, menuKinds, ownKinds, TRANSFER} from './kinds.js'
 import {useIncomeTypes} from './useIncomeTypes.jsx'
+import {useRefresh} from '../pwa/useRefresh.js'
 import {VIOLET, TEAL, ORANGE, GOLD} from '../theme.js'
 
 const icons = [LayoutDashboard, BriefcaseBusiness, LifeBuoy, Volleyball, ArrowLeftRight, Coins]
@@ -69,6 +70,7 @@ export function IncomeApp({user, accounts, account, target, onAccount, onArea, o
     }
   }
   useEffect(() => { load() }, [])
+  useRefresh(load)
   useEffect(() => { if (target) openTarget(target) }, [target])
 
   async function save(id, body) {

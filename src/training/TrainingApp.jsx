@@ -8,6 +8,7 @@ import {Select} from '../components/Select.jsx'
 import {months} from '../finance.js'
 import {periodLabel} from '../grouping.js'
 import {today} from '../latest/latest.js'
+import {useRefresh} from '../pwa/useRefresh.js'
 import {BodyDialog} from './body/BodyDialog.jsx'
 import {BodyPage} from './body/BodyPage.jsx'
 import {clearDraft, savedDraft} from './draft.js'
@@ -54,6 +55,7 @@ export function TrainingApp({user, onArea, onLogout, onSignedOut}) {
     }
   }
   useEffect(() => { load() }, [])
+  useRefresh(load)
 
   async function change(url, method, body) {
     try {

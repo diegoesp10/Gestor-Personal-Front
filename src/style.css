@@ -1,4 +1,5 @@
 @import "tailwindcss" source(none);
+@import "@daypicker/react/style.css" layer(base);
 @source "./**/*.jsx";
 /* Tema: formas redondeadas, violeta para las acciones y noche con menta en los menús. Los colores de las series están en theme.js. */
 @theme{
@@ -14,6 +15,7 @@
  --shadow-flyout:0 18px 44px -8px #221f3d3d;
 }
 @layer base{
+ html{-webkit-tap-highlight-color:transparent}
  body{@apply bg-paper text-ink font-sans text-sm antialiased;}
  button,select{cursor:pointer}
  button:disabled{opacity:.45;cursor:default}
@@ -39,6 +41,27 @@
  .nav-flyout{@apply absolute right-2 bottom-full mb-2 w-60 max-w-[calc(100vw-1rem)] max-h-[60dvh] overflow-y-auto p-2 flex flex-col gap-1 rounded-3xl bg-night border border-white/15;box-shadow:var(--shadow-flyout);animation:select-in .14s ease-out}
  .nav-flyout button{@apply flex-none flex-row gap-3 px-4 text-sm sm:text-sm tracking-normal text-left;}
  .nav-flyout button[aria-current]{@apply bg-white/12 text-white;}
+ /*
+  * App instalada en un iPhone: la página ocupa toda la pantalla, también bajo la hora, la muesca y la barra de inicio. Los márgenes env() dicen cuánto
+  * tapan, y en el navegador valen 0. Una franja fija con el color del menú deja leer la hora al desplazarse.
+  */
+ aside{padding-top:calc(1rem + env(safe-area-inset-top))}
+ aside::before{@apply fixed inset-x-0 top-0 bg-night z-30;content:"";height:env(safe-area-inset-top)}
+ @media(min-width:64rem){
+  body{padding-top:env(safe-area-inset-top)}
+  aside{top:calc(.75rem + env(safe-area-inset-top));padding-top:1.75rem}
+ }
+ /* En horizontal, la muesca queda a un lado: el contenido se aparta, y el menú llega hasta el borde. */
+ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ @media(max-width:63.99rem){
+  aside{margin-inline:calc(-1*env(safe-area-inset-left)) calc(-1*env(safe-area-inset-right));padding-inline:calc(1.25rem + env(safe-area-inset-left)) calc(1.25rem + env(safe-area-inset-right))}
+  nav{padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+ }
+ /* Lo que asoma al arrastrar la página más allá de sus extremos sigue el color de los menús. */
+ @media(display-mode:standalone) and (max-width:63.99rem){
+  html{background:var(--color-night)}
+  body{min-height:100dvh}
+ }
  th,td{@apply p-2.5 sm:px-5 sm:py-3 border-t border-line text-[13px] sm:text-sm;}
  th{@apply bg-wash text-soft font-semibold text-xs;}
  td:first-child,th:first-child{@apply pl-4 sm:pl-6;}
@@ -70,8 +93,9 @@
  .filter-label{@apply pb-2 text-[11px] font-semibold uppercase tracking-wider text-soft;}
  .filter-input{@apply block text-xs text-soft;}
  .filter-input .field{@apply mt-1 max-sm:px-3 text-ink;}
+ .filter-input .is-open{border-color:var(--color-accent);box-shadow:0 0 0 3px #6454df2b}
  /* En móvil no cabe con la fecha entera, y el campo ya se abre al tocarlo. */
- @media(max-width:40rem){:is(.filter-input,.dialog-body) ::-webkit-calendar-picker-indicator{display:none}}
+ @media(max-width:40rem){.dialog-body ::-webkit-calendar-picker-indicator{display:none}}
  .filter-count{@apply grid place-items-center min-w-5 h-5 px-1 -mr-1.5 rounded-full bg-accent text-white text-[11px] font-semibold tabular-nums;}
  .suggestions{@apply absolute left-0 right-0 top-full mt-1.5 p-1.5 max-h-72 overflow-y-auto bg-white border border-line rounded-3xl z-20;box-shadow:var(--shadow-flyout)}
  .search-chip{@apply inline-flex items-center gap-1.5 rounded-full bg-accent-tint text-accent-deep px-3 py-1 text-xs font-semibold hover:bg-[#dfdaff] max-w-full break-all;}
@@ -88,10 +112,12 @@
  /* En móvil no caben las cuatro áreas con icono. */
  @media(max-width:480px){.area-switch button{padding-inline:12px}.area-switch svg{display:none}}
  @media(min-width:64rem){.area-switch{bottom:24px}}
- .ticket-dialog{@apply m-auto w-[min(450px,94vw)] max-h-[88dvh] rounded-[28px] bg-white text-ink text-left p-5 sm:p-6 shadow-2xl font-normal;}
+ /* `--fits` es lo que cabe sin meterse bajo la hora de un iPhone: va centrada, así que deja arriba y abajo lo mismo. */
+ .ticket-dialog{--fits:calc(100dvh - 2*max(env(safe-area-inset-top),env(safe-area-inset-bottom)) - 1rem);max-height:min(88dvh,var(--fits))}
+ .ticket-dialog{@apply m-auto w-[min(450px,94vw)] rounded-[28px] bg-white text-ink text-left p-5 sm:p-6 shadow-2xl font-normal;}
  .ticket-dialog.is-wide{width:min(640px,96vw)}
  /* Mide lo mismo con cualquier contenido: solo se desplaza la parte central. */
- .ticket-dialog.is-steady{@apply overflow-hidden;width:min(640px,96vw);height:min(860px,92dvh);max-height:none}
+ .ticket-dialog.is-steady{@apply overflow-hidden;width:min(640px,96vw);height:min(860px,92dvh,var(--fits));max-height:none}
  .ticket-dialog.is-steady form{@apply flex flex-col h-full;}
  .ticket-dialog.is-steady .dialog-body{--gap:1.25rem;@apply grow min-h-0 flex flex-col overflow-y-auto pb-4 *:shrink-0 sm:[--gap:1.5rem];margin-inline:calc(-1*var(--gap));padding-inline:var(--gap);scrollbar-gutter:stable}
  .ticket-dialog.is-steady .dialog-actions{@apply mt-0 pt-4 border-t border-line;}
@@ -141,6 +167,31 @@
  .select-icon svg.lucide{width:15px;height:15px}
  .select-label{@apply px-2.5 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-soft;}
  .select-scroll{@apply grid place-items-center h-6 text-faint;}
+ /* Calendario de los filtros: el de la librería, con los colores y las formas del gestor. */
+ .date-popover{@apply bg-white border border-line rounded-3xl p-4 z-50 text-ink;box-shadow:var(--shadow-flyout);transform-origin:var(--radix-popover-content-transform-origin);animation:select-in .14s ease-out}
+ .date-calendar{--rdp-accent-color:var(--color-accent);--rdp-accent-background-color:var(--color-accent-tint);--rdp-today-color:var(--color-accent-deep);--rdp-outside-opacity:.4;--rdp-weekday-opacity:1;
+  --rdp-day-width:clamp(36px,11vw,40px);--rdp-day-height:38px;--rdp-day_button-width:100%;--rdp-day_button-height:100%;--rdp-day_button-border:0;--rdp-day_button-border-radius:999px;--rdp-selected-border:0;
+  --rdp-nav-height:2.5rem;--rdp-dropdown-gap:.25rem}
+ .date-calendar :is(th,td){@apply border-0 p-0 text-[13px];}
+ .date-calendar th{@apply bg-transparent h-8 text-xs font-semibold text-faint;}
+ .date-calendar .rdp-month_grid{border-collapse:separate;border-spacing:0 2px}
+ .date-calendar .rdp-month_caption{@apply items-center text-sm font-semibold;}
+ .date-calendar .rdp-caption_label{@apply h-9 pl-3 pr-2 gap-1 rounded-full;}
+ .date-calendar .rdp-dropdown_root:hover .rdp-caption_label{@apply bg-paper;}
+ .date-calendar .rdp-dropdown:focus-visible~.rdp-caption_label{outline:3px solid #9a8dff}
+ .date-calendar .rdp-dropdown{@apply cursor-pointer;}
+ .date-calendar .rdp-caption_label svg{@apply text-faint;width:15px;height:15px}
+ .date-calendar .rdp-nav{@apply z-10;}
+ .date-calendar .rdp-day_button{@apply font-medium tabular-nums;}
+ .date-calendar .rdp-day:not(.rdp-selected) .rdp-day_button:hover{@apply bg-paper;}
+ .date-calendar .rdp-today .rdp-day_button{@apply font-bold;}
+ .date-calendar .rdp-today:not(.rdp-selected) .rdp-day_button{box-shadow:inset 0 0 0 1.5px var(--color-edge)}
+ .date-calendar :is(.rdp-range_start,.rdp-range_end) .rdp-day_button{@apply font-semibold;}
+ .date-calendar .rdp-range_middle .rdp-day_button{@apply rounded-full text-accent-deep hover:bg-white/70;}
+ /* Tapa la junta entre dos días cuando el calendario no cae en un píxel exacto. */
+ .date-calendar :is(.rdp-range_start:not(.rdp-range_end),.rdp-range_middle):not(:last-child){box-shadow:1px 0 var(--color-accent-tint)}
+ .date-calendar .rdp-day:first-child{border-radius:999px 0 0 999px}
+ .date-calendar .rdp-day:last-child{border-radius:0 999px 999px 0}
  .periods{@apply w-full text-left;}
  .periods :is(th,td){@apply max-sm:px-1 max-sm:text-xs max-sm:tracking-tight;}
  .periods :is(th,td):first-child{@apply max-sm:pl-3.5;}
@@ -154,7 +205,7 @@
  :is(.ticket-dialog,.dialog-body,.exercise-list,.session-scroll){scrollbar-width:thin;scrollbar-color:var(--color-edge) transparent}
  .field.is-long{@apply h-auto rounded-3xl py-2.5 resize-y;min-height:70px}
  .set-row{@apply grid grid-cols-[1.25rem_1fr_1fr_2.25rem] gap-2 items-center;}
- .exercise-picker[open]{@apply flex flex-col;height:min(720px,88dvh)}
+ .exercise-picker[open]{@apply flex flex-col;height:min(720px,88dvh,var(--fits))}
  .muscle-filter{@apply flex gap-1.5 mt-3 shrink-0 overflow-x-auto sm:flex-wrap sm:overflow-visible;scrollbar-width:none}
  .muscle-filter button{@apply h-8 px-3 rounded-full border border-edge text-xs font-semibold whitespace-nowrap text-soft hover:bg-paper;}
  .muscle-filter button[aria-pressed=true]{@apply bg-accent border-accent text-white;}
@@ -191,7 +242,9 @@
  .donut circle{fill:none;stroke-width:13;transition:opacity .16s}
  .donut>div{@apply absolute inset-[15%] pointer-events-none text-center flex flex-col items-center justify-center;}
 }
-@media(max-width:520px){input.field{font-size:16px}.summary article>div:first-child{gap:5px}.summary article .symbol{width:28px;height:28px}.summary article button svg{width:14px}.summary article{padding:12px}.summary strong{font-size:clamp(16px,5vw,23px)}.summary article:last-child>div:first-child{flex-wrap:wrap}}
+/* Con menos de 16 px, el iPhone amplía la página al tocar un campo. */
+@media(max-width:520px),(pointer:coarse){:is(input,select,textarea).field{font-size:16px}}
+@media(max-width:520px){.summary article>div:first-child{gap:5px}.summary article .symbol{width:28px;height:28px}.summary article button svg{width:14px}.summary article{padding:12px}.summary strong{font-size:clamp(16px,5vw,23px)}.summary article:last-child>div:first-child{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes select-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes saved{from{background:#dcf8e5}}

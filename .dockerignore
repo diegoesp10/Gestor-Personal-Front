@@ -2,7 +2,7 @@ node_modules
 dist
 tests
 .env
-public
+scripts
 .git
 .gitignore
 .vs

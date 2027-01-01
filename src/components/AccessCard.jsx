@@ -2,8 +2,8 @@ import React, {useState} from 'react'
 import {Eye, EyeOff} from 'lucide-react'
 import {Brand} from './Brand.jsx'
 
-/** Marco de las pantallas de acceso. `onSubmit` recibe los campos; si lanza un error, muestra `errors[status]` o su mensaje. */
-export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, children}) {
+/** Marco de las pantallas de acceso. `onSubmit` recibe los campos; si lanza un error, muestra `errors[status]` o su mensaje. `footer` va debajo de la tarjeta. */
+export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, footer, children}) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -33,6 +33,7 @@ export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, ch
           {error && <p role="alert" className="text-red-700">{error}</p>}
           <button className="primary w-full" disabled={busy}><Icon/>{action}</button>
         </form>
+        {footer}
       </div>
     </div>
   )

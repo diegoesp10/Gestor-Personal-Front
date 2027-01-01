@@ -35,13 +35,13 @@ export function useOpenedRow(focused) {
 }
 
 /**
- * Enseña en una tabla lo que se ha pulsado en otra parte: `focus` es un movimiento, {id, date, opened}, o varios, {concept?, opened}.
- * Quita la búsqueda que hubiera, que podría esconderlo, o la cambia por el concepto. Sin `opened` es el recién guardado y no se mueve la página.
+ * Enseña en una tabla lo que se ha pulsado en otra parte: `focus` es un movimiento, {id, date, opened}, o varios, {concept?, range?, opened}.
+ * Quita la búsqueda que hubiera, que podría esconderlo, o la cambia por el concepto o por unas fechas. Sin `opened` es el recién guardado y no se mueve la página.
  */
 export function useFocus({focus, focused, search}) {
   useEffect(() => {
     if (!focus?.opened) return
-    search.reset(conceptQuery(focus.concept ?? ''))
+    search.reset(conceptQuery(focus.concept ?? ''), focus.range)
     if (!focus.id) return holdInView('#' + LEDGER, 'start')
   }, [focus])
   useOpenedRow(focused)

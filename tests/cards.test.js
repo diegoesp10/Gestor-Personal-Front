@@ -1,15 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {chargedMonth, chargedPeriod, chargeNote, CREDIT, DEBIT, unpaidCents} from '../src/accounts/cards.js'
+import {CALENDAR_MONTH, chargedMonth, chargedNote, chargeNote, CREDIT, cycleDays, DEBIT, LAST_DAY, periodOf, periodsSince, unpaidCents} from '../src/accounts/cards.js'
 import {methodsOf} from '../src/accounts/methods.js'
 import {styleOf} from '../src/accounts/movements.js'
 
-const credit = {id: 7, accountId: 2, kind: CREDIT, name: 'Visa', lastDigits: null, nextCharge: {date: '2027-02-01', cents: 60000}}
-const debit = {id: 8, accountId: 2, kind: DEBIT, name: 'Débito', lastDigits: null, nextCharge: null}
+const credit = {id: 7, accountId: 2, kind: CREDIT, name: 'Visa', lastDigits: null, unpaid: [{date: '2027-02-01', cents: 60000}]}
+const debit = {id: 8, accountId: 2, kind: DEBIT, name: 'Débito', lastDigits: null, unpaid: []}
 
-test('un cobro incluye los gastos del mes anterior, también en enero', () => {
-  assert.deepEqual([chargedPeriod({date: '2027-01-01'}), chargedPeriod({date: '2027-02-01'})], [[2026, 12], [2027, 1]])
-  assert.equal(chargedMonth({date: '2027-01-01'}), 'diciembre de 2026')
+test('un cobro dice el mes que incluye o, si no es un mes natural, sus fechas', () => {
+  const natural = {chargedFrom: '2026-12-01', chargedTo: '2026-12-31'}, other = {chargedFrom: '2026-12-21', chargedTo: '2027-01-20'}
+  assert.deepEqual([chargedMonth(natural), chargedMonth(other)], [{year: 2026, month: 12}, null])
+  assert.equal(chargedMonth({chargedFrom: '2027-02-01', chargedTo: '2027-02-28'})?.month, 2)
+  assert.equal(chargedNote(natural), 'Lo gastado en diciembre de 2026')
+  assert.equal(chargedNote(other), 'Lo gastado del 21/12/2026 al 20/01/2027')
+})
+
+test('cada fecha cae en un periodo, que se cobra el primer día de cobro después del cierre', () => {
+  const cases = [
+    ['2027-01-15', CALENDAR_MONTH, '2027-01-01', '2027-01-31', '2027-02-01'],
+    ['2026-12-31', CALENDAR_MONTH, '2026-12-01', '2026-12-31', '2027-01-01'],
+    ['2027-01-20', {closingDay: 20, chargeDay: 1}, '2026-12-21', '2027-01-20', '2027-02-01'],
+    ['2027-01-21', {closingDay: 20, chargeDay: 1}, '2027-01-21', '2027-02-20', '2027-03-01'],
+    ['2027-01-03', {closingDay: 5, chargeDay: 10}, '2026-12-06', '2027-01-05', '2027-01-10'],
+    ['2026-12-30', {closingDay: 25, chargeDay: LAST_DAY}, '2026-12-26', '2027-01-25', '2027-01-31'],
+    ['2028-02-10', {closingDay: LAST_DAY, chargeDay: LAST_DAY}, '2028-02-01', '2028-02-29', '2028-03-31'],
+  ]
+  for (const [day, cycle, from, to, date] of cases) assert.deepEqual(periodOf(day, cycle), {from, to, date}, day)
+  assert.deepEqual([cycleDays.length, cycleDays.at(-1).value], [29, LAST_DAY])
+})
+
+test('al cambiar los días se ve cómo queda cada periodo desde el que sigue abierto', () => {
+  assert.deepEqual(periodsSince('2027-01-01', {closingDay: 20, chargeDay: 1}, '2027-01-25'),
+    [{from: '2027-01-01', to: '2027-01-20', date: '2027-02-01'}, {from: '2027-01-21', to: '2027-02-20', date: '2027-03-01'}])
+  assert.equal(periodsSince('2027-01-01', CALENDAR_MONTH, '2027-01-01').length, 1)
 })
 
 test('lo pagado con crédito dice si ya se ha cobrado; el día del cobro, ya lo está', () => {
@@ -18,7 +41,7 @@ test('lo pagado con crédito dice si ya se ha cobrado; el día del cobro, ya lo 
 })
 
 test('solo queda por cobrar lo de las tarjetas de crédito', () => {
-  assert.equal(unpaidCents({cards: [credit, debit, {...credit, id: 9, nextCharge: {date: '2027-02-01', cents: 150}}]}), 60150)
+  assert.equal(unpaidCents({cards: [credit, debit, {...credit, id: 9, unpaid: [{date: '2027-02-01', cents: 150}, {date: '2027-03-01', cents: 50}]}]}), 60200)
   assert.equal(unpaidCents({cards: []}), 0)
   assert.deepEqual(methodsOf([{id: 2, kind: 'Bank', name: 'Banco', cards: [credit, debit]}]).map(m => !!m.isCredit), [true, false, false])
 })

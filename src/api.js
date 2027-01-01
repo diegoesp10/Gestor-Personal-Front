@@ -35,3 +35,10 @@ export async function api(url, method = 'GET', body, signal) {
   }
   if (response.status !== 204) return response.json()
 }
+
+/** Un archivo de la API, con el nombre que se le da. */
+export async function apiFile(url, name) {
+  const response = await fetch('/api/' + url)
+  if (!response.ok) throw new ApiError(response.status)
+  return new File([await response.blob()], name, {type: response.headers.get('Content-Type')})
+}

@@ -1,5 +1,8 @@
 import React, {useId, useRef, useState} from 'react'
 import {ArrowUpRight, FileText, Image, Link2, Paperclip, Plus, Trash2, Upload, X} from 'lucide-react'
+import {apiFile} from '../api.js'
+import {opensInShareSheet, shareFile} from '../pwa/files.js'
+import {usePreparedFile} from '../pwa/usePreparedFile.js'
 import {MAX_ITEMS, safeUrl, validateReceipts} from './receipts.js'
 
 const size = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.ceil(n / 1024) + ' KB'
@@ -7,8 +10,23 @@ const size = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' 
 function Receipt({entry, item, remove}) {
   const name = item.file?.name ?? item.name
   const Icon = item.url ? Link2 : /\.pdf$/i.test(name) ? FileText : Image
-  const href = item.url ? safeUrl(item.url) : item.id ? '/api/expenses/' + entry.id + '/receipts/' + item.id : null
-  const label = item.url ? item.url : size(item.file?.size ?? item.size)
+  const path = item.id && !item.url ? 'expenses/' + entry.id + '/receipts/' + item.id : null
+  const href = item.url ? safeUrl(item.url) : path && '/api/' + path
+  const [notice, setNotice] = useState('')
+  const label = notice || (item.url ? item.url : size(item.file?.size ?? item.size))
+  const share = usePreparedFile(shareFile)
+
+  async function open(event) {
+    if (!path || !opensInShareSheet()) return
+    event.preventDefault()
+    setNotice('Abriendo…')
+    try {
+      setNotice(await share(path, () => apiFile(path, name)) ? '' : 'Listo. Pulsa otra vez para abrirlo.')
+    } catch {
+      setNotice('No se pudo abrir. Inténtalo de nuevo.')
+    }
+  }
+
   const body = <>
     <span className="symbol bg-accent-wash text-accent-deep"><Icon/></span>
     <div className="min-w-0 grow">
@@ -19,7 +37,7 @@ function Receipt({entry, item, remove}) {
   </>
   const style = 'flex min-w-0 flex-1 items-center gap-3 p-3'
   return <li className="flex items-center rounded-2xl border border-line pr-2">
-    {href ? <a href={href} target="_blank" rel="noopener noreferrer" className={style + ' hover:text-accent-deep'}>{body}</a>
+    {href ? <a href={href} target="_blank" rel="noopener noreferrer" onClick={open} className={style + ' hover:text-accent-deep'}>{body}</a>
       : <div className={style}>{body}</div>}
     {remove && <button className="icon-btn text-red-700" type="button" aria-label={'Quitar ' + name} onClick={remove}><Trash2/></button>}
   </li>

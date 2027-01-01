@@ -7,9 +7,11 @@ import {categoryOptions} from '../categories.js'
 import {LedgerTitle} from '../components/LedgerTitle.jsx'
 import {Pager} from '../components/Pager.jsx'
 import {filterCriteria, filterFields, sectionCriteria, sharedOption} from '../filters.js'
-import {exportRows, spent} from '../finance.js'
+import {csvFile, spent} from '../finance.js'
+import {saveFile} from '../pwa/files.js'
+import {usePreparedFile} from '../pwa/usePreparedFile.js'
 import {DAY, groupKey, groupLabel, MONTH, NONE, YEAR} from '../grouping.js'
-import {BY_AMOUNT, BY_DATE, BY_TITLE, BY_TYPE, searchAll} from '../search/search.js'
+import {BY_AMOUNT, BY_DATE, BY_TITLE, BY_TYPE, searchAll, searchParams} from '../search/search.js'
 import {SearchTools} from '../search/SearchTools.jsx'
 import {SortHeader} from '../search/SortHeader.jsx'
 import {LEDGER, markOf, useFocus} from '../search/useFocus.js'
@@ -45,6 +47,7 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
     grouped ? {...criteria, by: groupBy[grouping], pageSize} : {...criteria, pageSize},
     source)
   useFocus({focus, focused, search})
+  const exportFile = usePreparedFile(saveFile)
   const methodLabels = new Map(methods.map(method => [method.value, method.label]))
   const options = [...categoryOptions, ...custom, sharedOption]
   const sorting = {sort: search.sort, onSort: search.sortBy}
@@ -76,7 +79,8 @@ export function Ledger({section, accountId, year, month, methods, grouping, filt
   async function download() {
     setNotice('')
     try {
-      exportRows(await searchAll(api, SEARCH, criteria), year, e => methodLabels.get(methodValue(e)) ?? '')
+      const prepare = async () => csvFile(await searchAll(api, SEARCH, criteria), year, e => methodLabels.get(methodValue(e)) ?? '')
+      if (!await exportFile(searchParams(criteria), prepare)) setNotice('El CSV está listo. Pulsa otra vez para guardarlo.')
     } catch (e) {
       if (isSignedOut(e)) return onSignedOut()
       setNotice('No se pudo exportar. Inténtalo de nuevo.')

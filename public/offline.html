@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1b3a">
+  <title>GestorPersonal · Sin conexión</title>
+  <!-- La enseña el service worker (sw.js) cuando no se puede abrir el gestor. Sin scripts ni nada más que su icono. -->
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;line-height:1.5;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(80rem 50rem at 85% -10%,#5a49cf,transparent 60%),radial-gradient(50rem 40rem at 0 110%,#2f6f78,transparent 55%),#1d1b3a}
+    main{max-width:22rem}
+    img{width:88px;height:88px;border-radius:22px}
+    h1{margin:20px 0 8px;font-size:1.45rem;letter-spacing:-.02em}
+    p{margin:0 0 24px;color:#b9b6d8}
+    a{display:inline-block;padding:12px 24px;border-radius:999px;background:#b5f0c8;color:#1d1b3a;font-weight:600;text-decoration:none}
+    a:focus-visible{outline:3px solid #9a8dff;outline-offset:3px}
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>No se puede abrir el gestor</h1>
+    <p>Comprueba que tienes conexión y que está encendido el ordenador donde funciona.</p>
+    <a href="/">Reintentar</a>
+  </main>
+</body>
+</html>
