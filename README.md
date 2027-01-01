@@ -36,6 +36,12 @@ La web tiene que abrirse por HTTPS, o en `localhost` desde el propio equipo.
 
 La app del iPhone no comparte la sesión con Safari, así que la primera vez hay que entrar. La sesión dura 8 horas sin uso.
 
+### Entrar con Face ID
+
+Tras entrar con la contraseña, la web propone no volver a escribirla en ese dispositivo. Desde entonces se entra con Face ID, Touch ID, la huella, Windows Hello o el código del dispositivo. La contraseña sigue valiendo. En «Tu cuenta», que se abre al pulsar las iniciales del usuario, se añaden y se quitan dispositivos.
+
+Usa llaves de acceso (passkeys, WebAuthn): el dispositivo reconoce a la persona y manda una firma, así que la cara y la huella no salen de él. En un iPhone se guardan en el llavero de iCloud, que tiene que estar activado, y sirven también en los demás dispositivos de Apple de la misma persona. Cada llave vale solo para el dominio en el que se creó, y en una dirección IP no se pueden usar.
+
 Cómo está hecha:
 
 - `public/manifest.webmanifest`: nombre, colores e iconos.
@@ -52,6 +58,7 @@ El service worker no se registra con `pnpm dev`. Para probarlo, usa la imagen de
 - `src/sources.js`: reparto por concepto, común a gastos e ingresos.
 - `src/components`: acceso, desplegables y gráficos.
 - `src/pwa`: lo propio de la app instalada.
+- `src/passkeys`: entrar con Face ID o la huella. `webauthn.js` habla con el navegador; `passkeys.js`, con la API, y recuerda si este navegador ya entra así.
 - `src/style.css` y `src/theme.js`: tema visual. El primero tiene los colores de la interfaz; el segundo, los de las gráficas y los iconos.
 - `src/series.js`: series por tipo de las gráficas apiladas.
 - `src/accounts`: área Cuentas, con los saldos, las tarjetas asociadas y los movimientos de cada una, y las formas de pago que usan las demás áreas.
@@ -69,4 +76,4 @@ El service worker no se registra con `pnpm dev`. Para probarlo, usa la imagen de
   - `body`: peso y medidas.
 - `src/finance.js`: cálculos, fechas, importes y exportación a CSV. Los gastos se guardan en positivo: `spent` los escribe con − y `signed`, los ingresos con +.
 
-El `Dockerfile` sirve la web con Caddy. Espera la API en `backend:8080`. Para usar un dominio propio, indícalo en la variable `APP_DOMAIN`.
+El `Dockerfile` sirve la web con Caddy. Espera la API en `backend:8080` y le pasa el dominio de la petición. Para usar uno propio, indícalo en la variable `APP_DOMAIN` y añádelo al `AllowedHosts` de la API.

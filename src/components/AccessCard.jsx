@@ -39,6 +39,15 @@ export function AccessCard({title, text, action, Icon, errors = {}, onSubmit, fo
   )
 }
 
+/** Botón discreto para debajo de la tarjeta, sobre el fondo oscuro. */
+export function AccessLink({onClick, children}) {
+  return (
+    <div className="mt-5 text-center">
+      <button type="button" className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full text-[13px] font-semibold text-mint hover:bg-white/8" onClick={onClick}>{children}</button>
+    </div>
+  )
+}
+
 export function PasswordField({label, ...props}) {
   const [visible, setVisible] = useState(false)
   return (

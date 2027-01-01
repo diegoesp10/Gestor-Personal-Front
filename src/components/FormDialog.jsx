@@ -6,7 +6,7 @@ import {Trash2, X} from 'lucide-react'
  * Con `onDelete` ofrece eliminar, y antes de hacerlo enseña `confirm`. Con `steady` mide siempre lo mismo, cambie lo que cambie dentro: se desplaza
  * el contenido y quedan a la vista el título, `header` y los botones. `errors` son los textos de cada código de error.
  */
-export function FormDialog({title, saveLabel = 'Guardar', errors, onSave, onDelete, confirm, onClose, steady = false, header, children}) {
+export function FormDialog({title, saveLabel = 'Guardar', cancelLabel = 'Cancelar', errors, onSave, onDelete, confirm, onClose, steady = false, header, children}) {
   const dialog = useRef(null)
   const heading = useId()
   const [confirming, setConfirming] = useState(false)
@@ -50,7 +50,7 @@ export function FormDialog({title, saveLabel = 'Guardar', errors, onSave, onDele
           </div>
           : <div className="dialog-actions flex gap-2 mt-5">
             {onDelete && <button type="button" className="btn text-red-700!" onClick={() => { setConfirming(true); setError('') }}><Trash2/>Eliminar</button>}
-            <button type="button" className="btn ml-auto" onClick={() => dialog.current.close()}>Cancelar</button>
+            <button type="button" className="btn ml-auto" onClick={() => dialog.current.close()}>{cancelLabel}</button>
             <button className="primary" disabled={busy}>{saveLabel}</button>
           </div>}
       </form>

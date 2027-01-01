@@ -6,6 +6,8 @@ Lo más reciente, primero. Los de la API están en el [registro de Gestor-Person
 
 ### Añadido
 
+- Entrada con Face ID, la huella o el código del dispositivo, sin escribir la contraseña. Se propone al entrar.
+- «Tu cuenta», al pulsar las iniciales del usuario: los dispositivos que entran sin contraseña y el cierre de la sesión.
 - App instalable en el iPhone, Android y el ordenador, con su icono, su pantalla de arranque y una página propia cuando no hay conexión o el servidor está apagado.
 - En la app del iPhone, los tickets y el CSV se abren con la hoja de compartir, para verlos, guardarlos o enviarlos.
 - Los datos se actualizan al volver a la web o a la app después de un rato.
@@ -22,11 +24,14 @@ Lo más reciente, primero. Los de la API están en el [registro de Gestor-Person
 - Los gastos llevan − y los ingresos + en todas las áreas.
 - Los últimos movimientos son los más recientes por fecha, sean del tipo que sean, y al pulsarlos llevan a su fila.
 - La ventana de una sesión mide lo mismo en gimnasio, fútbol y carrera.
+- En el móvil, cerrar la sesión está en «Tu cuenta».
+- La API recibe el dominio de cada petición, que tiene que estar en su `AllowedHosts`.
 - En pantallas táctiles, los campos ya no amplían la página al tocarlos.
 - El código y las fuentes se guardan en el navegador, así que la web abre antes.
 
 ### Corregido
 
+- En los móviles más estrechos, la cabecera se salía de la pantalla.
 - La política de seguridad bloqueaba el script que añade Cloudflare.
 
 ## 2026-12-14

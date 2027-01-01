@@ -18,10 +18,9 @@
     # route respeta el orden escrito; sin él, Caddy evaluaría antes los handle.
     route {
         respond @alta_externa 404
+        # La API recibe el dominio de la petición: cada llave de acceso (Face ID) vale solo para el suyo. Tiene que estar en su AllowedHosts.
         handle /api/* {
-            reverse_proxy backend:8080 {
-                header_up Host localhost
-            }
+            reverse_proxy backend:8080
         }
         # El nombre de estos archivos cambia con su contenido: una vez descargados, no hace falta volver a pedirlos.
         handle /assets/* {

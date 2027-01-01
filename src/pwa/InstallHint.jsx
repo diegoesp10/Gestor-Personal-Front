@@ -1,5 +1,6 @@
 import React from 'react'
 import {Download, Share} from 'lucide-react'
+import {AccessLink} from '../components/AccessCard.jsx'
 import {isInstalled, isIos} from './device.js'
 import {useInstall} from './install.js'
 
@@ -13,9 +14,5 @@ export function InstallHint() {
     </p>
   )
   if (!install) return null
-  return (
-    <div className="mt-5 text-center">
-      <button className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full text-[13px] font-semibold text-mint hover:bg-white/8" onClick={install}><Download/>Instalar como app</button>
-    </div>
-  )
+  return <AccessLink onClick={install}><Download/>Instalar como app</AccessLink>
 }

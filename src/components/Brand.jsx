@@ -7,7 +7,8 @@ export function Brand() {
         <circle className="fill-mint" cx="18" cy="18" r="18"/>
         <path className="stroke-night" d="M11 22v-3.5M18 24V12m7 10v-6" strokeWidth="4.4" strokeLinecap="round"/>
       </svg>
-      GestorPersonal
+      {/* En la cabecera de los móviles más estrechos solo cabe el logotipo. */}
+      <span className="in-[aside]:max-[359px]:sr-only">GestorPersonal</span>
     </div>
   )
 }
